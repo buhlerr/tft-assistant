@@ -15,3 +15,9 @@ These rules override `CLAUDE.md` wherever they conflict.
 - `tests/test_web.py` does not run a browser. Verify any change under `src/tft_assistant/web/` (`index.html`, `app.js`, `style.css`) in a real or headless browser against `uv run tft dev --source http://localhost:8080` or the built `site/index.html`.
 - Local background service runs `tft refresh` and `tft serve` continuously via Windows Scheduled Tasks (`../tft-assistant-app/tft-assistant.ps1`), serving `http://localhost:8080`. Never run `tft crawl` or a second `tft refresh` in dev; develop against the existing match store.
 - **Windows launchers:** never create shortcuts or launchers invoking hidden PowerShell with `-ExecutionPolicy Bypass` (flagged by AV); use `pythonw.exe`.
+
+## Adding a Feature
+- **The snapshot is the contract.** The page reads nothing but the JSON `snapshot.py` writes, so a new figure goes analysis module → field in `snapshot.py` → rendering in `web/app.js`. Removing or renaming a field raises `SCHEMA` in `snapshot.py`.
+- **Check what the data can give first.** `docs/plan.md` § *Constraints* and § *What the data supports*: match payloads hold no unit positions, no per-round data, no augments and no patch, and Riot's terms forbid showing augment win rates. A feature that needs one of these is hand-kept data or out of scope.
+- **Each pane handles its own clicks.** `app.js` listens per pane (`#detail`, `#meta`, `#comps`, `#roster`…). A clickable element in a pane needs a handler on that pane, or the click does nothing (the Meta tab's strongest comps broke this way after upstream #130).
+- **Document the design.** A new feature gets a section in `docs/plan.md` that says what it shows and where its data comes from, as the existing sections do.
