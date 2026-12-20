@@ -1462,7 +1462,7 @@ function fitNames() {
 
 function fitWidth() {
   const sheet = el("sheet");
-  if (!sheet) return;
+  if (!sheet || state.view === "openers") return;
   const pane = el("detail");
   const padding = getComputedStyle(pane);
   const width = pane.clientWidth - parseFloat(padding.paddingLeft) - parseFloat(padding.paddingRight);
@@ -2504,6 +2504,7 @@ function savedOpeners() {
 }
 // The units of an opener's own board: its level 5, or a saved board's units.
 const openerUnits = (opener) => Object.values(opener.levels).at(-1);
+const heldInOpener = (opener) => openerUnits(opener).filter((id) => state.openerPicks.includes(id)).length;
 function openerCell(units, traits, { holds = {}, label, load }) {
   const tile = (id) => `<span class="${holds[id] ? "early-holder" : ""}">${unitTile(id, "s", { note: holds[id] ? `Holds ${unitOf(holds[id]).name}'s items.` : "" })}</span>`;
   const rows = `<span class="early-row">${units.filter(isFront).map(tile).join("")}</span><span class="early-row">${units.filter((id) => !isFront(id)).map(tile).join("")}</span>`;
@@ -2512,25 +2513,28 @@ function openerCell(units, traits, { holds = {}, label, load }) {
 }
 function openerHtml(opener) {
   const first = opener.routes[0];
+  const picked = state.openerPicks.length;
+  const match = picked ? `<b class="opener-match">${heldInOpener(opener)}/${picked} of your picks</b>` : "";
   const own = opener.saved
-    ? `<div class="opener-comp"><b>Saved</b><span class="note">${esc(opener.saved.board.name)} · ${esc(opener.saved.board.stage)}</span></div>` +
+    ? `<div class="opener-comp">${match}<b>Saved</b><span class="note">${esc(opener.saved.board.name)} · ${esc(opener.saved.board.stage)}</span></div>` +
       openerCell(openerUnits(opener), Object.values(opener.traits)[0], { label: `<b>${openerUnits(opener).length} units</b>`, load: `data-opener-saved="${opener.saved.compId}:${opener.saved.place}"` })
-    : `<div class="opener-comp"><b>Opener</b><span class="note">leads to ${opener.routes.length} comp${opener.routes.length === 1 ? "" : "s"}</span></div>` +
+    : `<div class="opener-comp">${match}<span class="note">Estimated opener · ${opener.routes.length} comp${opener.routes.length === 1 ? "" : "s"}</span></div>` +
       OPENER_LEVELS.map((level) => openerCell(opener.levels[level], opener.traits[level], { holds: opener.holds, label: `<b>Level ${level}</b> · ${EARLY_STAGES[0][0]}`, load: `data-opener-load="${first.comp.id}:${level}:${first.option}"` })).join("");
   // A comp shows its name, figures and items; a click on "Stage 3" shows its levels 6 and 7.
   const routes = opener.routes
     .map((route) => {
       const name = `<span class="plays" data-open="${route.comp.id}" ${tipOf(nameOf(route.comp), "Click to open the comp.")}><span class="tier t${route.comp.tier}">${route.comp.tier}</span>${esc(nameOf(route.comp))}</span>`;
-      const figures = `<span class="note">avg ${route.comp.avg_placement.toFixed(2)} · ${route.overlap} of ${openerUnits(opener).length} units</span>`;
+      const figures = `<span class="note">Final avg. placement: ${route.comp.avg_placement.toFixed(2)}</span>
+        <span class="note">${route.overlap}/${openerUnits(opener).length} opener units in core or flex</span>`;
       const items = route.comp.items
         .slice(0, ROUTE_ITEMS)
         .map((pick) => `<span class="route-item">${itemIcon(pick.item, { note: `On ${unitOf(pick.holder).name}, ${pct(pick.share)} of the comp's boards.` })}<span class="joint">→</span>${unitTile(pick.holder, "s")}</span>`)
         .join("");
       const id = `${opener.key}|${route.comp.id}`;
       const open = state.openRoutes.has(id);
-      const toggle = `<button class="route-toggle" data-route-toggle="${esc(id)}">${open ? "▾" : "▸"} ${EARLY_STAGES[1][0]}</button>`;
+      const toggle = `<button class="route-toggle" aria-expanded="${open}" data-route-toggle="${esc(id)}">${open ? "▾" : "▸"} ${EARLY_STAGES[1][0]}</button>`;
       const levels = open
-        ? `<span></span>` + ROUTE_LEVELS.map((level) => openerCell(route.levels[level], reachedTraits(route.levels[level]), { label: `<b>Level ${level}</b> · ${EARLY_STAGES[1][0]}`, load: `data-opener-load="${route.comp.id}:${level}:${route.option}"` })).join("")
+        ? ROUTE_LEVELS.map((level) => openerCell(route.levels[level], reachedTraits(route.levels[level]), { label: `<b>Level ${level}</b> · ${EARLY_STAGES[1][0]}`, load: `data-opener-load="${route.comp.id}:${level}:${route.option}"` })).join("")
         : "";
       return `<div class="opener-comp">${name}${figures}</div><div class="route-items">${items}${toggle}</div>${levels}`;
     })
@@ -2539,7 +2543,7 @@ function openerHtml(opener) {
 }
 const openerList = (openers) => `<div class="openers">${openers.map(openerHtml).join("")}</div>`;
 const OPENERS_INFO =
-  "Each opener is a Stage 2 board, levels 4 and 5, and the comps it leads to, with each comp's Stage 3 levels 6 and 7.\nThe openers come from the early lines of every listed comp, as a comp's page derives them. Each comp gives its likeliest line, and two openers whose level 5 boards differ by at most two units are one.\nYour Planner boards saved under Stage 2 or Stage 3 come first, with the comps that share the most of their units.\nA comp is listed by how many of the opener's units its final board holds, then by its strength. Beside it are the items its boards build most, each on the unit that holds it; click Stage 3 for its levels 6 and 7. No figure measures the opener itself: a match records only the board a player ends on.";
+  "When you pick units, the count beside each opener shows how many of your picks are on the level 5 board or your saved board. Openers with the most matches come first.\nThe fraction under each comp counts opener units that appear anywhere in the final comp's core or flex options. They may not all play together. Comps are sorted by this count, then strength.\nAverage placement comes from final boards. Stage 2 and Stage 3 routes are estimates because matches only record the final board.\nEach listed comp contributes its likeliest early line. Level 5 boards that differ by at most two units share an opener. Saved Stage 2 and 3 boards also appear here.\nSelect Stage 3 to see levels 6 and 7. Select a level to open it in Planner.";
 function renderOpeners() {
   showTip(null);
   const picks = state.openerPicks;
@@ -2554,11 +2558,10 @@ function renderOpeners() {
     )
     .join("")}`;
   const openers = [...savedOpeners(), ...derivedOpeners()];
-  const held = (opener) => openerUnits(opener).filter((id) => picks.includes(id)).length;
   let body;
   if (picks.length) {
-    const passing = openers.filter(held).sort((a, b) => held(b) - held(a));
-    body = passing.length ? section(`Openers with your units`, openerList(passing), { info: OPENERS_INFO }) : `<p class="empty">No opener holds the units you picked.</p>`;
+    const passing = openers.filter(heldInOpener).sort((a, b) => heldInOpener(b) - heldInOpener(a));
+    body = passing.length ? section("Openers with your units", openerList(passing), { info: OPENERS_INFO }) : `<p class="empty">No opener includes any of your picks. Clear your picks or choose another unit.</p>`;
   } else {
     const groups = new Map([["Saved", []]]);
     for (const opener of openers) {
@@ -2573,7 +2576,6 @@ function renderOpeners() {
   }
   el("detail").innerHTML = `<div id="sheet"><header><div class="title">${MAXIMIZE}<h1>Openers</h1></div>
     <p class="stats">${openers.length} openers from ${snap().comps.filter(isListed).length} comps${picks.length ? ` · holding ${picks.map((id) => esc(unitOf(id).name)).join(", ")}` : ""}</p></header>${body}</div>`;
-  fitWidth();
 }
 el("openers").addEventListener("click", (event) => {
   const pick = event.target.closest("[data-opener-pick]");
