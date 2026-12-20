@@ -1075,6 +1075,10 @@ then by tier and average placement. Beside each comp are its three commonest (it
 pairs from the item priority, so an opener says which items to build toward the comp. A comp's
 levels 6 and 7 stay folded until a click on its Stage 3 button. Openers are grouped by the top active trait of their level 5
 board. Picking units in the side panel lists the openers that hold any of them, the most first.
+The match beside an opener counts the player's picks on its level 5 board or saved board.
+The fraction under a comp counts units from that entire opener found in the comp's core or
+any flex option. Those units need not appear together. Average placement belongs to the
+final comp. The detail pane wraps the level columns and labels instead of scaling the sheet.
 
 No figure says how strong an opener is. The data has no per-round boards: a match records only
 the board a player ends on, so an opener is a derivation from final boards, as *Early boards*
