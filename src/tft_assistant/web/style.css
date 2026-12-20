@@ -115,7 +115,8 @@ body[data-view="items"] :is(#switches, #head, #comps, #roster), body[data-view="
 body[data-view="planner"] :is(#filters, #switches, #head, #comps, #slams),
 body[data-view="explorer"] :is(#switches, #head, #comps, #slams, #roster), body:not([data-view="explorer"]) #explore,
 body[data-view="augments"] :is(#switches, #head, #comps, #slams, #roster), body:not([data-view="augments"]) #augments,
-body[data-view="meta"] :is(.bar, #switches, #head, #comps, #slams, #roster, #health), body:not([data-view="meta"]) #meta { display: none; }
+body[data-view="meta"] :is(.bar, #switches, #head, #comps, #slams, #roster, #health), body:not([data-view="meta"]) #meta,
+body[data-view="openers"] :is(#filters, #switches, #head, #comps, #slams, #roster), body:not([data-view="openers"]) #openers { display: none; }
 #meta { flex: 1; overflow: auto; padding: 8px 10px 10px; }
 #meta .meta-table { width: 100%; }
 .meta-table td { padding: 3px 6px; vertical-align: middle; }
@@ -195,6 +196,15 @@ h1 .augment-icon { width: 36px; height: 36px; }
 .early-cell:hover { border-color: var(--mauve); }
 .early-row { display: flex; gap: 3px; }
 .early-holder .unit { outline: 2px solid var(--yellow); outline-offset: -1px; border-radius: 5px; }
+#openers { flex: 1; overflow: auto; padding: 4px 10px 10px; }
+.opener { display: grid; grid-template-columns: 170px repeat(2, max-content); gap: 4px 18px; align-items: start; padding: 8px 0; border-top: 1px solid var(--surface0); }
+.openers > .opener:first-child { border-top: 0; padding-top: 0; }
+.opener > .note { grid-column: 2 / -1; }
+.opener-comp { display: flex; flex-direction: column; gap: 2px; padding-top: 16px; min-width: 0; }
+.opener-comp .plays { white-space: normal; }
+.opener-cell { display: flex; flex-direction: column; gap: 2px; }
+.opener-traits { display: flex; flex-wrap: wrap; gap: 3px; max-width: 220px; }
+.opener-traits .trait { padding: 0 6px; font-size: 11px; }
 .board.mini { gap: 2px; padding: 5px 14px 5px 5px; }
 .board.mini .line { gap: 2px; }
 .board.mini .line:nth-child(even) { margin-left: 12px; }
