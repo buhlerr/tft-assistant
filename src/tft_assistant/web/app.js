@@ -731,10 +731,10 @@ function slamGridHtml() {
     if (!item) return `<td class="${lit}"></td>`;
     const built = users.get(item) || [];
     const tone = built.length >= strong.length / 3 ? "safe" : built.length ? "" : "unused";
-    return `<td class="slam ${tone} ${lit} ${state.items.includes(item) ? "picked" : ""}" data-slam="${esc(item)}">${itemIcon(item)}<b>${built.length || ""}</b></td>`;
+    return `<td class="slam ${tone} ${lit} ${state.items.includes(item) ? "picked" : ""}" data-slam="${esc(item)}"><button class="recipe" aria-label="${itemName(item)}" aria-pressed="${state.items.includes(item)}">${itemIcon(item)}<b>${built.length || ""}</b></button></td>`;
   };
   const part = (id) =>
-    `<th class="${id === state.component ? "lit" : ""}" data-component="${esc(id)}">${itemIcon(id, { note: "Click to light up its row and column." })}</th>`;
+    `<th class="${id === state.component ? "lit" : ""}" data-component="${esc(id)}"><button class="recipe" aria-label="${itemName(id)}" aria-pressed="${state.component === id}">${itemIcon(id, { note: "Click to light up its row and column." })}</button></th>`;
   const head = `<tr><th></th>${components.map(part).join("")}</tr>`;
   const rows = components.map((row, at) => {
     const blank = (column) => `<td class="${row === state.component || column === state.component ? "lit" : ""}"></td>`;
@@ -787,7 +787,7 @@ function bothItemsHtml([first, second], phrases) {
   }
   if (!holding) return `<p class="empty">No board holds both items.</p>`;
   const floor = Math.max(PAIR_BOARDS, PAIR_SHARE * holding);
-  const holder = (id, items) => `<span class="pair-unit to-filter" data-filter="${esc(unitOf(id).name)}" ${tipOf("Click to list the comps that field it.")}>${unitTile(id, "s")}<span class="pair-name row-name">${esc(unitOf(id).name)}</span><span class="pair-items">${items.map((item) => itemIcon(item)).join("")}</span></span>`;
+  const holder = (id, items) => `<button class="pair-unit to-filter" aria-label="Show comps for ${esc(unitOf(id).name)}" data-filter="${esc(unitOf(id).name)}" ${tipOf("Click to list the comps that field it.")}>${unitTile(id, "s")}<span class="pair-name row-name">${esc(unitOf(id).name)}</span><span class="pair-items">${items.map((item) => itemIcon(item)).join("")}</span></button>`;
   const overall = placed / holding;
   const order = EXPLORE_COLUMNS.find(([key]) => key === state.pairSort)[2];
   const rows = [...pairs]
@@ -849,7 +849,7 @@ function itemGroupsHtml() {
     ]
       .filter(Boolean)
       .join("\n");
-    return `<span class="to-filter" data-filter="${esc(unitOf(id).name)}">${unitTile(id, "m", { note })}</span>`;
+    return `<button class="to-filter" aria-label="Show comps for ${esc(unitOf(id).name)}" data-filter="${esc(unitOf(id).name)}">${unitTile(id, "m", { note })}</button>`;
   };
   const card = (group) => (id) => {
     const held = heldBy(group, id);
@@ -861,11 +861,11 @@ function itemGroupsHtml() {
         return `<span class="held-line" ${tipOf(`Holds ${named(item)} on ${pct(share)} of its itemised boards, and places ${avg.toFixed(2)} there: ${Math.abs(apart).toFixed(2)} ${apart < 0 ? "better" : "worse"} than its ${held.avg.toFixed(2)} over all of them.`)}>${itemIcon(item)}<b class="${tone}">${apart > 0 ? "+" : ""}${apart.toFixed(2)}</b><span class="note">${avg.toFixed(2)} on ${pct(share)}</span></span>`;
       })
       .join("");
-    return `<div class="unit-card to-filter" data-filter="${esc(unitOf(id).name)}" ${tipOf("Click to list the comps that field it.")}>
+    return `<button class="unit-card to-filter" aria-label="Show comps for ${esc(unitOf(id).name)}" data-filter="${esc(unitOf(id).name)}" ${tipOf("Click to list the comps that field it.")}>
       ${unitTile(id, "m")}
-      <div class="card-lines">${lines}
-        <span class="note">${held.avg.toFixed(2)} avg over ${held.boards.toLocaleString()}${comp ? ` · carries ${esc(nameOf(comp))}` : ""}</span></div>
-    </div>`;
+      <span class="card-lines">${lines}
+        <span class="note">${held.avg.toFixed(2)} avg over ${held.boards.toLocaleString()}${comp ? ` · carries ${esc(nameOf(comp))}` : ""}</span></span>
+    </button>`;
   };
   const phrases = groupPhrases();
   // A group's own units, then the units of another group that build its way on some of their boards.
@@ -876,7 +876,7 @@ function itemGroupsHtml() {
     .map(
       (group) => `<div class="group ${picked.length ? "detailed" : ""}">
       <div class="group-head"><div class="group-items">${group.items
-        .map((item) => `<span class="to-filter ${picked.includes(item) ? "picked" : ""}" data-filter="${esc(named(item))}">${itemIcon(item, { note: "Click to list the comps that build it." })}</span>`)
+        .map((item) => `<button class="to-filter ${picked.includes(item) ? "picked" : ""}" aria-label="Show comps for ${esc(named(item))}" data-filter="${esc(named(item))}">${itemIcon(item, { note: "Click to list the comps that build it." })}</button>`)
         .join("")}</div></div>
       <div class="group-units">${listed(group, group.units).sort(order(group)).map(picked.length ? card(group) : tile(group)).join("")}${
         listed(group, group.also || []).length
@@ -940,7 +940,7 @@ function itemStatsHtml() {
     .sort((a, b) => (state.statAscending ? -1 : 1) * order(a, b))
     .map(
       (stat) => `<tr data-slam="${esc(stat.item)}" data-name="${itemName(stat.item).toLowerCase()}" class="${state.items.includes(stat.item) ? "picked" : ""}" ${tipOf(`On ${stat.boards.toLocaleString()} boards. Click to list the units that hold it.`)}>
-        <td><span class="stat-item">${itemIcon(stat.item)} ${itemName(stat.item)}</span></td>
+        <td><button class="stat-item" aria-pressed="${state.items.includes(stat.item)}">${itemIcon(stat.item)} ${itemName(stat.item)}</button></td>
         <td><span class="stat-holders">${stat.kind === "other" ? "" : itemHolders(stat.item).slice(0, STAT_HOLDERS).map((id) => unitTile(id, "s")).join("")}</span></td>
         <td class="num">${stat.avg_placement.toFixed(2)}</td><td class="num adj">${adjusted(stat)}</td><td class="num">${pct(stat.top4)}</td>
         <td class="num">${pct(stat.win_rate)}</td><td class="num">${(stat.share * 100).toFixed(1)}%</td>
@@ -961,12 +961,76 @@ function itemStatsHtml() {
 function searchItems() {
   const query = state.itemSearch.trim().toLowerCase();
   const rows = [...el("slams").querySelectorAll("tr[data-name]")];
-  for (const row of rows) row.hidden = !row.dataset.name.includes(query);
+  let first = true;
+  for (const row of rows) {
+    row.hidden = !row.dataset.name.includes(query);
+    row.querySelector(".stat-item").tabIndex = first && !row.hidden ? 0 : -1;
+    if (!row.hidden) first = false;
+  }
   const empty = el("no-item-match");
   if (empty) empty.hidden = !rows.length || rows.some((row) => !row.hidden);
 }
 
+// Keep one tab stop per selection grid. The panes replace their HTML on every pick.
+const pickGrid = "#roster, #openers, .emblems, .slams, #slams .stats tbody, .suggested, .group-units, .group-items";
+const pickButton = "button:is(.pick, .emblem, .recipe, .to-filter), tr:not([hidden]) .stat-item";
+function refreshPicks(draw) {
+  const focus = document.activeElement || document.body;
+  const keyboard = focus.matches(":focus-visible");
+  const grid = focus.closest(pickGrid);
+  const grids = () => [...document.querySelectorAll(pickGrid)];
+  const index = grid ? grids().indexOf(grid) : -1;
+  const position = grid ? [...grid.querySelectorAll(pickButton)].indexOf(focus) : -1;
+  const route = focus.dataset.routeToggle;
+  draw();
+  grids().forEach((group, at) => {
+    const buttons = group.querySelectorAll(pickButton);
+    const current = at === index && position >= 0 ? Math.min(position, buttons.length - 1) : 0;
+    buttons.forEach((button, i) => button.tabIndex = i === current ? 0 : -1);
+    if (keyboard && at === index && position >= 0) buttons[current]?.focus();
+  });
+  if (focus.matches("[data-plan-comp], [data-picks]")) el("undo-add")?.focus();
+  if (!keyboard) return;
+  if (focus.id === "undo-add") (el("undo-add") || document.querySelector(".closest-match button") || el("clear-plan"))?.focus();
+  if (route) document.querySelector(`[data-route-toggle="${CSS.escape(route)}"]`)?.focus({ preventScroll: true });
+}
+
+document.addEventListener("keydown", (event) => {
+  if (!event.key.startsWith("Arrow") || event.altKey || event.ctrlKey || event.metaKey) return;
+  if (!event.target.matches(pickButton)) return;
+  const grid = event.target.closest(pickGrid);
+  if (!grid) return;
+  event.preventDefault();
+  const buttons = [...grid.querySelectorAll(pickButton)];
+  const current = buttons.indexOf(event.target);
+  let next;
+  if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
+    next = buttons[current + (event.key === "ArrowLeft" ? -1 : 1)];
+  } else {
+    const from = event.target.getBoundingClientRect();
+    const direction = event.key === "ArrowUp" ? -1 : 1;
+    let best = Infinity;
+    for (const button of buttons) {
+      const rect = button.getBoundingClientRect();
+      const dy = (rect.top - from.top) * direction;
+      if (dy < from.height / 2) continue;
+      const score = dy + Math.abs(rect.left - from.left);
+      if (score < best) {
+        next = button;
+        best = score;
+      }
+    }
+  }
+  if (!next) return;
+  event.target.tabIndex = -1;
+  next.tabIndex = 0;
+  next.focus();
+});
+
 function renderItems() {
+  refreshPicks(drawItems);
+}
+function drawItems() {
   showTip(null);
   el("slams").innerHTML = slamGridHtml() + itemStatsHtml();
   searchItems();
@@ -2170,7 +2234,8 @@ function plannerBoard() {
     return {};
   }
 }
-function keepPlanner(board) {
+function keepPlanner(board, undo = null) {
+  lastAddition = undo;
   localStorage.setItem(plannerKey(), JSON.stringify(board));
   renderPlanner();
 }
@@ -2188,20 +2253,25 @@ function plannedComp(units) {
   localStorage.removeItem(compKey());
   return null;
 }
-// Puts a comp's core on the board beside what is there, and makes it the board's comp.
-function planComp(comp, extra = []) {
+// One step of undo for a batch addition. Keep the original hex positions and comp.
+let lastAddition = null;
+function addPlanned(ids, compId) {
   const board = plannerBoard();
-  for (const id of [...comp.core, ...extra]) {
+  const before = { board: { ...board }, comp: localStorage.getItem(compKey()), snapshot: state.snapshot };
+  for (const id of ids) {
     const hex = !Object.values(board).includes(id) && freeHexFor(id, board);
     if (hex) board[hex] = id;
   }
-  localStorage.setItem(compKey(), comp.id);
-  keepPlanner(board);
+  if (Object.keys(board).length === Object.keys(before.board).length) return;
+  if (compId) localStorage.setItem(compKey(), compId);
+  keepPlanner(board, before);
 }
+
 // Replaces the planner's board with the comp's board as its page draws it, the reader's own
 // places included. Given `items`, they replace the planner's selected items; without, the
 // selection stays.
 function openInPlanner(comp, items) {
+  lastAddition = null;
   localStorage.setItem(plannerKey(), JSON.stringify(placesOf(comp)));
   localStorage.removeItem(emblemKey());
   localStorage.setItem(compKey(), comp.id);
@@ -2262,6 +2332,7 @@ function savePlanned() {
   return putBoards(compId, [...boards, entry]);
 }
 function loadSaved(compId, place) {
+  lastAddition = null;
   const board = savedBoards(compId)[place];
   if (!board) return;
   localStorage.setItem(emblemKey(), JSON.stringify(board.emblems || {}));
@@ -2421,6 +2492,7 @@ function earlyBoardsHtml(comp) {
 }
 // Opens one level of a comp's early line in the planner, named so that saving it stands in for that level.
 function loadEarly(compId, level, option) {
+  lastAddition = null;
   const comp = snap().comps.find((candidate) => candidate.id === compId);
   const [stage] = EARLY_STAGES.find(([, levels]) => levels.includes(level));
   const line = earlyLines(comp)[option];
@@ -2509,7 +2581,7 @@ function openerCell(units, traits, { holds = {}, label, load }) {
   const tile = (id) => `<span class="${holds[id] ? "early-holder" : ""}">${unitTile(id, "s", { note: holds[id] ? `Holds ${unitOf(holds[id]).name}'s items.` : "" })}</span>`;
   const rows = `<span class="early-row">${units.filter(isFront).map(tile).join("")}</span><span class="early-row">${units.filter((id) => !isFront(id)).map(tile).join("")}</span>`;
   const chips = traits.map(({ trait, count }) => `<span class="trait top" ${traitCard(trait, { count, units: units.filter((id) => unitOf(id).traits.includes(trait)) })}>${count} ${esc(traitName(trait))}</span>`).join("");
-  return `<div class="opener-cell"><span class="note">${label}</span><div class="early-cell" ${load} ${tipOf("Click to open it in the planner.")}>${rows}</div><span class="opener-traits">${chips}</span></div>`;
+  return `<div class="opener-cell"><span class="note">${label}</span><button class="early-cell" aria-label="Open ${esc(units.map((id) => unitOf(id).name).join(", "))} in Planner" ${load} ${tipOf("Click to open it in the planner.")}>${rows}</button><span class="opener-traits">${chips}</span></div>`;
 }
 function openerHtml(opener) {
   const first = opener.routes[0];
@@ -2523,7 +2595,7 @@ function openerHtml(opener) {
   // A comp shows its name, figures and items; a click on "Stage 3" shows its levels 6 and 7.
   const routes = opener.routes
     .map((route) => {
-      const name = `<span class="plays" data-open="${route.comp.id}" ${tipOf(nameOf(route.comp), "Click to open the comp.")}><span class="tier t${route.comp.tier}">${route.comp.tier}</span>${esc(nameOf(route.comp))}</span>`;
+      const name = `<button class="plays" data-open="${route.comp.id}" ${tipOf(nameOf(route.comp), "Click to open the comp.")}><span class="tier t${route.comp.tier}">${route.comp.tier}</span>${esc(nameOf(route.comp))}</button>`;
       const figures = `<span class="note">Final avg. placement: ${route.comp.avg_placement.toFixed(2)}</span>
         <span class="note">${route.overlap}/${openerUnits(opener).length} opener units in core or flex</span>`;
       const items = route.comp.items
@@ -2545,6 +2617,9 @@ const openerList = (openers) => `<div class="openers">${openers.map(openerHtml).
 const OPENERS_INFO =
   "When you pick units, the count beside each opener shows how many of your picks are on the level 5 board or your saved board. Openers with the most matches come first.\nThe fraction under each comp counts opener units that appear anywhere in the final comp's core or flex options. They may not all play together. Comps are sorted by this count, then strength.\nAverage placement comes from final boards. Stage 2 and Stage 3 routes are estimates because matches only record the final board.\nEach listed comp contributes its likeliest early line. Level 5 boards that differ by at most two units share an opener. Saved Stage 2 and 3 boards also appear here.\nSelect Stage 3 to see levels 6 and 7. Select a level to open it in Planner.";
 function renderOpeners() {
+  refreshPicks(drawOpeners);
+}
+function drawOpeners() {
   showTip(null);
   const picks = state.openerPicks;
   const units = rosterUnits().filter((id) => unitOf(id).cost <= PICK_MOST_COST);
@@ -2553,7 +2628,7 @@ function renderOpeners() {
     .map(
       (cost) => `<div class="roster-cost"><span class="note">${cost} cost</span>${units
         .filter((id) => unitOf(id).cost === cost)
-        .map((id) => `<span class="pick ${picks.includes(id) ? "on" : ""}" data-opener-pick="${id}">${unitTile(id, "m", { note: picks.includes(id) ? "Click to drop it." : "Click to list the openers that hold it." })}</span>`)
+        .map((id) => `<button class="pick ${picks.includes(id) ? "on" : ""}" aria-label="${esc(unitOf(id).name)}" aria-pressed="${picks.includes(id)}" data-opener-pick="${id}">${unitTile(id, "m", { note: picks.includes(id) ? "Click to drop it." : "Click to list the openers that hold it." })}</button>`)
         .join("")}</div>`,
     )
     .join("")}`;
@@ -2861,7 +2936,7 @@ function suggestedGroups(units, items, context) {
     const note = [
       `${shared.length} of ${comp.core.length} core`,
       held.length && `${unitOf(held[0]).name} holds for ${unitOf(comp.carries[0]).name}`,
-      built.length && `builds ${built.length} of your item${items.length === 1 ? "" : "s"}`,
+      built.length && `uses ${built.length}/${items.length} selected item${items.length === 1 ? "" : "s"}`,
     ].filter(Boolean);
     push({ add, comp, note: note.join(" · "), why: add.length ? `The rest of the core of ${nameOf(comp)}.` : "" });
     // One whole board a comp, its most played, for the closest comps, where the real boards leave room for it.
@@ -2945,10 +3020,36 @@ function rosterHtml(board) {
   return `<div class="stat-kinds roster-by"><span class="note">Group by</span>${buttons}</div>${rosterGroups()
     .map(
       ({ label, ids }) => `<div class="roster-cost"><span class="note">${esc(label)}</span>${ids
-        .map((id) => `<span class="pick ${on.has(id) ? "on" : ""}" data-pick="${id}">${unitTile(id, "m", { label: variantOf(id), note: on.has(id) ? "Click to take it off the board." : "Click to put it on the board." })}</span>`)
+        .map((id) => `<button class="pick ${on.has(id) ? "on" : ""}" aria-label="${esc(unitOf(id).name)}" aria-pressed="${on.has(id)}" data-pick="${id}">${unitTile(id, "m", { label: variantOf(id), note: on.has(id) ? "Click to take it off the board." : "Click to put it on the board." })}</button>`)
         .join("")}</div>`,
     )
     .join("")}`;
+}
+
+function plannerComp(comp, units, { primary = false, role = "" } = {}) {
+  const missing = comp.core.filter((id) => !units.includes(id));
+  const name = esc(nameOf(comp));
+  const label = `Add ${missing.length} missing core unit${missing.length === 1 ? "" : "s"}`;
+  const fits = units.length + missing.length <= HEXES.length;
+  const add = missing.length
+    ? `<button class="add-core" data-plan-comp="${comp.id}" aria-label="${label} for ${name}" ${fits ? "" : "disabled"}
+        ${tipOf(fits ? label : "Not enough free spaces.", missing.map((id) => unitOf(id).name).join(", "))}>${primary ? label : "+" + missing.length}</button>`
+    : "";
+  return `<span class="comp-actions"><button class="plays" data-open="${comp.id}" aria-label="View ${name}" ${tipOf(role, "View the comp without changing your board.")}><span class="tier t${comp.tier}">${comp.tier}</span>${name}</button>${add}</span>`;
+}
+
+function closestMatch(units, selected) {
+  if (!units.length && !selected.length) return "Pick units or items to find a comp.";
+  const match = closestComps(units, selected)[0];
+  if (!match) return "No close match yet. Try another unit or item.";
+  const [comp, shared, , , built] = match;
+  const holders = builtBy(comp);
+  const items = built.slice(0, 2).map((item) => {
+    const holder = holders.get(item);
+    return `<span class="match-item">${itemIcon(item)} ${itemName(item)}${holder ? ` → ${esc(unitOf(holder).name)}` : ""}</span>`;
+  });
+  return `${plannerComp(comp, units, { primary: true })}<span>${shared.length}/${comp.core.length} core on board</span>
+    ${items.join("") || (selected.length ? "<span>No selected items match</span>" : "")}${built.length > 2 ? `<span>+${built.length - 2} more items</span>` : ""}`;
 }
 
 function plannerHtml(board) {
@@ -2958,7 +3059,10 @@ function plannerHtml(board) {
       const id = board[`${row},${column}`];
       const unit = id && unitOf(id);
       const image = unit && unit.icon ? `<img src="${esc(unit.icon)}" alt="" draggable="false">` : "";
-      return `<span class="hex" data-hex="${row},${column}" ${id ? `draggable="true" data-unit="${esc(id)}" ${unitTip(id, "Drag to move it. Click to take it off the board.")}` : ""}>${image}</span>`;
+      if (!id) return `<span class="hex" data-hex="${row},${column}"></span>`;
+      return `<button class="hex" data-hex="${row},${column}" draggable="true" data-unit="${esc(id)}"
+        aria-label="Remove ${esc(unit.name)}, row ${row + 1}, column ${column + 1}" aria-description="Use arrow keys to move this unit."
+        ${unitTip(id, "Drag or use arrow keys to move. Select to remove.")}>${image}</button>`;
     });
     return `<div class="line">${hexes.join("")}</div>`;
   });
@@ -2966,7 +3070,7 @@ function plannerHtml(board) {
   const emblemRow = emblemItems()
     .map(([trait, item]) => {
       const held = emblems[trait] || 0;
-      return `<span class="emblem ${held ? "on" : ""}" data-emblem="${esc(trait)}" >${itemIcon(item, { note: held ? "On the board. Click to take it off." : "Click to add it." })}</span>`;
+      return `<button class="emblem ${held ? "on" : ""}" aria-label="${itemName(item)}" aria-pressed="${!!held}" data-emblem="${esc(trait)}" >${itemIcon(item, { note: held ? "On the board. Click to take it off." : "Click to add it." })}</button>`;
     })
     .join("");
   const selected = plannerItems();
@@ -2974,16 +3078,16 @@ function plannerHtml(board) {
   const suggested = suggestions(units, emblems, selected, context)
     .map(
       ({ id, reasons, share }) =>
-        `<span class="pick offer" data-pick="${id}">${unitTile(id, "m", { note: [...reasons.slice(0, 4), ...selectedOn(id, selected).map(([item, held, avg]) => `Holds ${itemName(item)} on ${pct(held)} of its itemised boards, placing ${avg.toFixed(2)}.`), "Click to add it."].join("\n") })}${share ? `<span class="note offer-share">${pct(share)}</span>` : ""}<span class="offer-items">${selectedOn(id, selected).map(([item]) => itemIcon(item)).join("")}</span></span>`,
+        `<button class="pick offer" aria-label="Add ${esc(unitOf(id).name)}" data-pick="${id}">${unitTile(id, "m", { note: [...reasons.slice(0, 4), ...selectedOn(id, selected).map(([item, held, avg]) => `Holds ${itemName(item)} on ${pct(held)} of its itemised boards, placing ${avg.toFixed(2)}.`), "Click to add it."].join("\n") })}${share ? `<span class="note offer-share">${pct(share)}</span>` : ""}<span class="offer-items">${selectedOn(id, selected).map(([item]) => itemIcon(item)).join("")}</span></button>`,
     )
     .join("");
   const boardComp = plannedComp(units);
   const groups = suggestedGroups(units, selected, context)
     .map(({ add, comp, note, why }) => {
       const tiles = add.length
-        ? `<span class="group-tiles" data-picks="${add.join(",")}" data-picks-comp="${comp ? comp.id : ""}" ${tipOf(why, add.length > 1 ? "Click to add them all." : "Click to add it.")}>${add.map((id) => unitTile(id, "s")).join("")}</span>`
+        ? `<button class="group-tiles" aria-label="Add ${esc(add.map((id) => unitOf(id).name).join(", "))}" data-picks="${add.join(",")}" data-picks-comp="${comp ? comp.id : ""}" ${tipOf(why, add.length > 1 ? "Click to add them all." : "Click to add it.")}>${add.map((id) => unitTile(id, "s")).join("")}</button>`
         : `<span class="group-tiles note">core on the board</span>`;
-      const chip = comp ? `<span class="plays" data-plan-comp="${comp.id}" ${tipOf(nameOf(comp), "Click to put its core on the board.")}><span class="tier t${comp.tier}">${comp.tier}</span>${esc(nameOf(comp))}</span>` : "";
+      const chip = comp ? plannerComp(comp, units) : "";
       return `<div class="suggest-group">${tiles}${chip}${note ? `<span class="note">${esc(note)}</span>` : ""}</div>`;
     })
     .join("");
@@ -2993,7 +3097,7 @@ function plannerHtml(board) {
       const { items, comps } = unitAdvice(id);
       const held = items.map(([item, share, avg]) => itemIcon(item, { note: `${itemName(item)}: on ${pct(share)} of its itemised boards, placing ${avg.toFixed(2)} there.` })).join("");
       const plays = comps
-        .map(([comp, role]) => `<span class="plays" data-plan-comp="${comp.id}" ${tipOf(`${role} in ${nameOf(comp)}.`, "Click to put its core on the board.")}><span class="tier t${comp.tier}">${comp.tier}</span>${esc(nameOf(comp))}</span>`)
+        .map(([comp, role]) => plannerComp(comp, units, { role }))
         .join("");
       return `<div class="fielded">${unitTile(id, "s")}<span class="suggest-name">${esc(unitOf(id).name)}</span>
         <span class="fielded-items">${held || `<span class="note">no usual items</span>`}</span><span class="fielded-comps">${plays}</span></div>`;
@@ -3013,7 +3117,7 @@ function plannerHtml(board) {
   // A carry's items come first: they decide the comp, and a tank takes what is left.
   const offered = (items) =>
     items
-      .map((item) => `<span class="emblem ${selected.includes(item) ? "on" : ""}" data-select-item="${esc(item)}" ${tipOf(itemName(item), selected.includes(item) ? "Click to unselect it." : "Click to select it: an item you have or expect.")}>${itemIcon(item)}</span>`)
+      .map((item) => `<button class="emblem ${selected.includes(item) ? "on" : ""}" aria-label="${itemName(item)}" aria-pressed="${selected.includes(item)}" data-select-item="${esc(item)}" ${tipOf(itemName(item), selected.includes(item) ? "Click to unselect it." : "Click to select it: an item you have or expect.")}>${itemIcon(item)}</button>`)
       .join("");
   const itemRow = [
     ["Carry", offeredItems().filter((item) => !snap().items[item].defensive)],
@@ -3045,19 +3149,21 @@ function plannerHtml(board) {
   return `<div id="sheet">
     <header><div class="title">${MAXIMIZE}<h1>Planner</h1>
       ${hasTeamCodes() ? `<button id="copy-plan" ${tipOf(teamCodeOf(units), cut)}>Copy team code</button>` : ""}
-      <button id="clear-plan" ${tipOf("Take every unit off the board.")}>Clear</button>${
+      ${lastAddition?.snapshot === state.snapshot ? '<button id="undo-add">Undo addition</button>' : ""}
+      <button id="clear-plan" ${tipOf("Remove all units, items and emblems.")}>Clear</button>${
         boardComp ? `<button id="open-comp" data-open="${boardComp.id}" ${tipOf(`The board holds ${boardComp.core.filter((id) => units.includes(id)).length} of the ${boardComp.core.length} core units of ${nameOf(boardComp)}.`, "Click to open its page.")}>Open ${esc(nameOf(boardComp))}</button>` : ""
       }</div>
-      <p class="stats">${units.length} unit${units.length === 1 ? "" : "s"} on the board. Click a unit in the roster to add it, and drag it on the board to place it.</p></header>
+      <p class="stats">${units.length} unit${units.length === 1 ? "" : "s"} on the board. Select a unit to add or remove it. Drag or use arrow keys on the board to move it.</p></header>
+    <div class="closest-match" role="status"><b>Closest comp</b>${closestMatch(units, selected)}</div>
     <div class="flow">
       ${section("Board", `<div class="board planner-board" ${tipOf("The front row is at the top.")}>${lines.join("")}</div>`)}
       ${section("Traits", `<div class="row">${traits || `<span class="note">no unit on the board</span>`}</div>`, { width: "wraps" })}
       ${itemRow ? section("Items", `<div>${itemRow}</div>`, { width: "wraps wide", info: "Items you have or expect, on no unit in particular, each kind with its most held first.\nTank: the recipe has a defensive component and no offensive one. Carry: every other item.\nA selected item brings forward the comps that build it and the units that hold it." }) : ""}
       ${section("Emblems", `<div class="row emblems">${emblemRow || `<span class="note">This set's data names no emblem.</span>`}</div>`, { width: "wraps" })}
       ${boardComp && augmentsHtml(boardComp) ? section("Augments", `<div><span class="note">${esc(nameOf(boardComp))}</span>${augmentsHtml(boardComp)}</div>`, { info: AUGMENTS_INFO }) : ""}
-      ${fielded ? section("On the board", `<div>${fielded}</div>`, { info: "Each unit on the board, with the items it holds most on real boards and the comps it carries, tanks or holds items for.\nClick a comp to put its core on the board." }) : ""}
+      ${fielded ? section("On the board", `<div>${fielded}</div>`, { info: "Each unit on the board, with the items it holds most on real boards and the comps it carries, tanks or holds items for.\nSelect a name to view the comp. Use + to add its missing core units." }) : ""}
       ${section("Suggested groups", `<div>${groups || `<span class="note">No comp is close to this board.</span>`}</div>`, {
-        info: "Units worth adding together, each row with the comp it makes.\nThe first rows are sets the real boards that hold every unit here add, exactly; the hover card gives the share and the placement. A comp is named beside one when the board and the set hold three quarters of its core.\nThe other rows are the comps this board is close to, each with the core units still missing, and for the two closest a whole board. A comp is close when the board holds two of its core units or one of its key units, when a unit on the board is an early holder for its carry, or when it builds a selected item.\nClick the units to add them all, and the comp to put its core on the board. A button at the top then opens the comp's page, for as long as the board holds three quarters of its core.",
+        info: "Units worth adding together, each row with the comp it makes.\nThe first rows are sets the real boards that hold every unit here add, exactly; the hover card gives the share and the placement. A comp is named beside one when the board and the set hold three quarters of its core.\nThe other rows are the comps this board is close to, each with the core units still missing, and for the two closest a whole board. A comp is close when the board holds two of its core units or one of its key units, when a unit on the board is an early holder for its carry, or when it builds a selected item.\nSelect the portraits to add the group. Select a name to view the comp or + to add its missing core units.",
       })}
       ${section("Suggested units", `<div><div class="row suggested">${suggested || `<span class="note">${context ? "The boards that hold these units add no unit often enough to name." : "Put a unit on the board or select an item."}</span>`}</div></div>`, {
         info: "Units worth adding next.\nA unit with a share under it is one the real boards that hold every unit here add, on a twentieth of them or more. When those boards add two units or fewer, only such units are listed.\nA unit with no share is listed because a comp this board is close to has it in its core or plays it often, because it holds a selected item, or because it takes a trait on the board to its next breakpoint.\nA selected item is drawn under each unit that holds it on real boards.\nClick one to add it.",
@@ -3068,6 +3174,9 @@ function plannerHtml(board) {
 }
 
 function renderPlanner() {
+  refreshPicks(drawPlanner);
+}
+function drawPlanner() {
   showTip(null);
   loadExplorer();
   const board = plannerBoard();
@@ -3086,6 +3195,19 @@ function movePlanned(from, to) {
   keepPlanner(board);
 }
 
+el("detail").addEventListener("keydown", (event) => {
+  const hex = event.target.closest(".planner-board button[data-hex]");
+  if (!hex || event.altKey || event.ctrlKey || event.metaKey) return;
+  const step = { ArrowLeft: [0, -1], ArrowRight: [0, 1], ArrowUp: [-1, 0], ArrowDown: [1, 0] }[event.key];
+  if (!step) return;
+  event.preventDefault();
+  const [row, column] = hex.dataset.hex.split(",").map(Number);
+  const to = `${row + step[0]},${column + step[1]}`;
+  if (!HEXES.includes(to)) return;
+  movePlanned(hex.dataset.hex, to);
+  document.querySelector(`.planner-board [data-hex="${to}"]`).focus();
+});
+
 el("roster").addEventListener("click", (event) => {
   const pick = event.target.closest("[data-pick]");
   const by = event.target.closest("[data-roster-by]");
@@ -3098,11 +3220,12 @@ el("roster").addEventListener("click", (event) => {
 });
 el("detail").addEventListener("click", (event) => {
   if (state.view !== "planner") return;
-  const hex = event.target.closest(".planner-board .hex[data-tip]");
+  const hex = event.target.closest(".planner-board button[data-hex]");
   if (hex) {
     const board = plannerBoard();
     delete board[hex.dataset.hex];
     keepPlanner(board);
+    if (!event.detail) (document.querySelector(".planner-board button") || el("clear-plan")).focus();
   } else if (event.target.closest("[data-unsave]")) {
     const [compId, place] = event.target.closest("[data-unsave]").dataset.unsave.split(":");
     putBoards(compId, savedBoards(compId).filter((_, index) => index !== Number(place)));
@@ -3121,18 +3244,17 @@ el("detail").addEventListener("click", (event) => {
     if (emblems[trait]) delete emblems[trait];
     else emblems[trait] = 1;
     keepEmblems(emblems);
+  } else if (event.target.closest("#undo-add") && lastAddition?.snapshot === state.snapshot) {
+    if (lastAddition.comp) localStorage.setItem(compKey(), lastAddition.comp);
+    else localStorage.removeItem(compKey());
+    keepPlanner(lastAddition.board);
   } else if (event.target.closest("[data-plan-comp]")) {
-    planComp(snap().comps.find((comp) => comp.id === event.target.closest("[data-plan-comp]").dataset.planComp));
+    const id = event.target.closest("[data-plan-comp]").dataset.planComp;
+    const comp = snap().comps.find((candidate) => candidate.id === id);
+    if (comp) addPlanned(comp.core, id);
   } else if (event.target.closest("[data-picks]")) {
     const picked = event.target.closest("[data-picks]").dataset;
-    const comp = snap().comps.find((candidate) => candidate.id === picked.picksComp);
-    const board = plannerBoard();
-    for (const id of picked.picks.split(",")) {
-      const hex = !Object.values(board).includes(id) && freeHexFor(id, board);
-      if (hex) board[hex] = id;
-    }
-    if (comp) localStorage.setItem(compKey(), comp.id);
-    keepPlanner(board);
+    addPlanned(picked.picks.split(","), picked.picksComp);
   } else if (event.target.closest("[data-pick]")) {
     togglePlanned(event.target.closest("[data-pick]").dataset.pick);
   } else if (event.target.closest("#clear-plan")) {
@@ -3216,7 +3338,7 @@ el("detail").addEventListener("dragover", (event) => {
 el("detail").addEventListener("drop", (event) => {
   const hex = event.target.closest(".board .hex");
   const comp = snap().comps.find((candidate) => candidate.id === state.comp);
-  if (!hex || !heldHex || !comp) return;
+  if (!hex || !heldHex || (!comp && state.view !== "planner")) return;
   event.preventDefault();
   if (state.view === "planner") movePlanned(heldHex, hex.dataset.hex);
   else moveUnit(comp, heldHex, hex.dataset.hex);

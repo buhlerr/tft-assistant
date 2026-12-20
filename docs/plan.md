@@ -968,10 +968,21 @@ and the set hold three quarters of its core. The other rows are the close comps,
 missing core units, and for the two closest a whole board. The operator asked for the two
 sections to be combined on 2026-11-28.
 
-A click on a comp in the planner puts its core on the board and stays on the planner. The
-planner keeps that comp, and its header shows a button that opens the comp's page for as long as
+The Planner shows the first result of the same closeness ranking above the board. It lists
+the share of the core already present and up to two selected items with their holders from
+the comp's builds. The remaining matches stay in Suggested groups.
+
+Selecting a comp name opens its page without changing the board. The adjacent add button
+shows how many missing core units it adds. Selecting a group's portraits adds that group.
+Undo addition restores the previous positions and attached comp for the last batch until
+the next board edit, without changing selected items or emblems.
+The planner keeps the added comp, and its header shows a button that opens the comp's page for as long as
 the board holds three quarters of its core. Below that the planner forgets the comp and the
 button goes. *Open in planner* on a comp's page sets the same comp.
+
+In Openers, Planner and Items, Tab enters a selection grid, arrows move between choices
+and Space or Enter activates the focused button. On an occupied Planner hex, arrows move
+the unit or swap it with its neighbor. Space or Enter removes it.
 
 The page shows the version of the package that built it in its top right corner, from the
 snapshot's `version` field.
