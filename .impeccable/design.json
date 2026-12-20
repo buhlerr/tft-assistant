@@ -1,12 +1,12 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-20T22:07:30.314098Z",
+  "generatedAt": "2026-12-20T22:12:01.743984Z",
   "title": "Design System: TFT Assistant",
   "extensions": {
     "colorMeta": {
       "base": {
         "role": "neutral",
-        "displayName": "Base",
+        "displayName": "Azul-noite (--base)",
         "canonical": "#1e1e2e",
         "tonalRamp": [
           "#0a0b0f",
@@ -96,7 +96,7 @@
       },
       "text": {
         "role": "neutral",
-        "displayName": "Text",
+        "displayName": "Gelo (--text)",
         "canonical": "#cdd6f4",
         "tonalRamp": [
           "#090b11",
@@ -156,7 +156,7 @@
       },
       "mauve": {
         "role": "primary",
-        "displayName": "Mauve",
+        "displayName": "Lavanda (--mauve)",
         "canonical": "#cba6f7",
         "tonalRamp": [
           "#0f0618",
