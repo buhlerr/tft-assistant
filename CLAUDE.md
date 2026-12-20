@@ -1,3 +1,6 @@
+@AGENTS.md
+Fork rules in `AGENTS.md` take precedence over this file.
+
 # TFT Assistant — Claude Code context
 
 `docs/plan.md` holds the design and the slice order. `docs/slice-0-findings.md` holds what the
