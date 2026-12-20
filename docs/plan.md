@@ -1062,14 +1062,18 @@ that reach a breakpoint. Each comp shows its tier and average placement, and a c
 name opens its page.
 
 The page derives the openers in the browser from the early lines of every comp the list shows
-(the low play rate switch applies), so the snapshot does not change. Two lines whose level 5
-boards differ by at most one unit are one opener: a pass over the comps in the list's order keeps
-the first line's Stage 2 board, and every comp that contributes adds its own levels 6 and 7. A
+(the low play rate switch applies), so the snapshot does not change. Each comp gives only its
+likeliest line, and two lines whose level 5 boards differ by at most two units are one opener: a
+pass over the comps in the list's order keeps the first line's Stage 2 board, and every comp that
+contributes adds its own levels 6 and 7. On the live data this lists about 11 openers for 21 comps,
+where three lines a comp and a one-unit merge listed 44, nearly all of them leading to one comp. A
 Planner board saved under Stage 2 or Stage 3 is an opener too, marked saved and listed first;
 its comps are the five that share the most of its units.
 
 The comps of an opener are ordered by how many of the opener's units their final board holds,
-then by tier and average placement. Openers are grouped by the top active trait of their level 5
+then by tier and average placement. Beside each comp are its three commonest (item, holder)
+pairs from the item priority, so an opener says which items to build toward the comp. A comp's
+levels 6 and 7 stay folded until a click on its Stage 3 button. Openers are grouped by the top active trait of their level 5
 board. Picking units in the side panel lists the openers that hold any of them, the most first.
 
 No figure says how strong an opener is. The data has no per-round boards: a match records only
