@@ -114,7 +114,7 @@ Cool dark surfaces frame the game art. Pastel accents carry meaning through thei
 
 ### Primary
 
-- **Mauve** (`--mauve`) marks the current tab, selected row, sorted column, focused filter and checked switch. It also draws the trend line.
+- **Lavanda** (`--mauve`) marks the current tab, selected row, sorted column, focused filter and checked switch. It also draws the trend line.
 
 ### Secondary
 
@@ -124,8 +124,8 @@ Cool dark surfaces frame the game art. Pastel accents carry meaning through thei
 
 ### Neutral
 
-- **Base** (`--base`) fills the detail sheet. Mantle sits behind the list and cards. Crust fills fields, empty board slots and row separators.
-- **Text** (`--text`) carries names and headings. Subtext carries numbers and secondary controls. Muted labels share their value with the grey cost token.
+- **Azul-noite** (`--base`) fills the detail sheet. Mantle sits behind the list and cards. Crust fills fields, empty board slots and row separators.
+- **Gelo** (`--text`) carries names and headings. Subtext carries numbers and secondary controls. Muted labels share their value with the grey cost token.
 - **Surface 0** fills hovered and selected rows. Surface 1 outlines fields. Surface 2 strengthens a hovered unit card.
 
 **The Selection Rule.** Move the pointer off a selected row. Its 3px inset stripe must still identify it beside a hovered neighbor.
