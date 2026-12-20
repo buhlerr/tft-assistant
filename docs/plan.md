@@ -1053,6 +1053,29 @@ the comp. A board saved there shows in a row of its own, "yours", above the line
 board stands for a level when it has the level's stage and either that name or that many
 units, and it is not listed again under Saved boards. Deleting it removes the row.
 
+### The Openers tab
+
+The *Openers* tab answers "I hold these units early: which comps can I go to?". An opener is
+a Stage 2 board, levels 4 and 5, and the comps it leads to, each with its own Stage 3 levels 6
+and 7. Each level shows its units, the item holders ringed as in *Early boards*, and the traits
+that reach a breakpoint. Each comp shows its tier and average placement, and a click on its
+name opens its page.
+
+The page derives the openers in the browser from the early lines of every comp the list shows
+(the low play rate switch applies), so the snapshot does not change. Two lines whose level 5
+boards differ by at most one unit are one opener: a pass over the comps in the list's order keeps
+the first line's Stage 2 board, and every comp that contributes adds its own levels 6 and 7. A
+Planner board saved under Stage 2 or Stage 3 is an opener too, marked saved and listed first;
+its comps are the five that share the most of its units.
+
+The comps of an opener are ordered by how many of the opener's units their final board holds,
+then by tier and average placement. Openers are grouped by the top active trait of their level 5
+board. Picking units in the side panel lists the openers that hold any of them, the most first.
+
+No figure says how strong an opener is. The data has no per-round boards: a match records only
+the board a player ends on, so an opener is a derivation from final boards, as *Early boards*
+says. A click on a level opens it in the planner, as a click on a comp's early board does.
+
 ### The explorer
 
 The *Explorer* tab filters every board of the selection and says how units, items and traits do

@@ -676,9 +676,10 @@ function renderFilters() {
 
 // The page has three views of one snapshot. "comps" is the comp list beside one comp's page.
 // "items" is the slam grid beside the item groups. "planner" is the roster beside a board the
-// reader fills. "meta" is the live patch's meta read. The browser keeps the view across a reload.
+// reader fills. "openers" is the Stage 2 boards beside the comps they lead to. "meta" is the live
+// patch's meta read. The browser keeps the view across a reload.
 const VIEW = "tft-assistant.view";
-state.view = ["items", "planner", "explorer", "augments", "meta"].includes(localStorage.getItem(VIEW)) ? localStorage.getItem(VIEW) : "comps";
+state.view = ["items", "planner", "openers", "explorer", "augments", "meta"].includes(localStorage.getItem(VIEW)) ? localStorage.getItem(VIEW) : "comps";
 // Shows one comp on the comps view. The list's filters go when they would leave the comp out,
 // because the list opens its first comp in place of one it does not hold.
 function openComp(id) {
@@ -1062,6 +1063,10 @@ function renderList() {
   }
   if (state.view === "meta") {
     renderMeta();
+    return;
+  }
+  if (state.view === "openers") {
+    renderOpeners();
     return;
   }
   fitNames();
@@ -2424,6 +2429,159 @@ function loadEarly(compId, level, option) {
   Object.assign(state, { saveName: `Level ${level}`, saveStage: stage, saveComp: compId });
   setView("planner");
 }
+
+// The Openers tab turns the early lines round: from a Stage 2 board to the comps it leads to. An
+// opener is { key, levels, holds, traits, saved, routes }: `levels` is level → units for Stage 2,
+// `holds` is holder → the key unit whose items it holds, `traits` is level → the traits that
+// reach a breakpoint, `saved` is null or the Planner board it stands for, and `routes` is one
+// { comp, option, overlap, levels } a comp it leads to, with that comp's Stage 3 levels.
+// No figure says how strong an opener is: a match records only the board a player ends on.
+const [OPENER_LEVELS, ROUTE_LEVELS] = EARLY_STAGES.map(([, levels]) => levels);
+const OPENER_KEY_LEVEL = OPENER_LEVELS.at(-1);
+const SAVED_ROUTES = 5;
+const PICK_MOST_COST = 4;
+const TIER_ORDER = "SABCD";
+Object.assign(state, { openerPicks: [] });
+const reachedTraits = (units) => activeTraits(units).filter((trait) => trait.reached);
+const finalUnits = (comp) => new Set([...comp.core, ...comp.flex.flat().flatMap((place) => place.units)]);
+const overlapOf = (units, comp) => {
+  const final = finalUnits(comp);
+  return units.filter((id) => final.has(id)).length;
+};
+const byStrength = (a, b) => TIER_ORDER.indexOf(a.tier) - TIER_ORDER.indexOf(b.tier) || a.avg_placement - b.avg_placement;
+const byRoute = (a, b) => b.overlap - a.overlap || byStrength(a.comp, b.comp);
+const routeOf = (comp, option, line, units) => ({ comp, option, overlap: overlapOf(units, comp), levels: Object.fromEntries(ROUTE_LEVELS.map((level) => [level, line.levels[level]])) });
+function stageTwo(levels) {
+  return { levels, traits: Object.fromEntries(Object.entries(levels).map(([level, units]) => [level, reachedTraits(units)])) };
+}
+// Two derived openers are one when their level 5 boards differ by at most a unit. A greedy pass
+// over the listed comps keeps the first opener's Stage 2 board and gives each comp one route.
+// They depend on the snapshot and the listed comps alone, so a pick reuses them.
+let openerCache = { key: null, openers: [] };
+function derivedOpeners() {
+  const key = `${state.snapshot}:${state.lowPlay}`;
+  if (openerCache.key === key) return openerCache.openers;
+  const openers = [];
+  for (const comp of snap().comps.filter(isListed)) {
+    earlyLines(comp).forEach((line, option) => {
+      const units = line.levels[OPENER_KEY_LEVEL];
+      const near = openers.find((opener) => {
+        const kept = new Set(opener.levels[OPENER_KEY_LEVEL]);
+        return units.filter((id) => !kept.has(id)).length + [...kept].filter((id) => !units.includes(id)).length <= 2;
+      });
+      const opener = near || { key: [...units].sort().join(), ...stageTwo(Object.fromEntries(OPENER_LEVELS.map((level) => [level, line.levels[level]]))), holds: line.holds, saved: null, routes: [] };
+      if (!near) openers.push(opener);
+      if (!opener.routes.some((route) => route.comp === comp)) opener.routes.push(routeOf(comp, option, line, opener.levels[OPENER_KEY_LEVEL]));
+    });
+  }
+  for (const opener of openers) opener.routes.sort(byRoute);
+  openerCache = { key, openers };
+  return openers;
+}
+// A Planner board saved under Stage 2 or Stage 3 is an opener of its own. Its routes are the comps
+// that share the most of its units.
+function savedOpeners() {
+  const early = EARLY_STAGES.map(([stage]) => stage);
+  return allSaved()
+    .filter(([, , board]) => early.includes(board.stage))
+    .map(([compId, place, board]) => {
+      const units = [...new Set(Object.values(board.units))].filter((id) => snap().units[id]);
+      const routes = snap()
+        .comps.filter(isListed)
+        .map((comp) => ({ comp, option: 0, overlap: overlapOf(units, comp) }))
+        .filter((route) => route.overlap)
+        .sort(byRoute)
+        .slice(0, SAVED_ROUTES)
+        .map((route) => ({ ...route, levels: Object.fromEntries(ROUTE_LEVELS.map((level) => [level, earlyLines(route.comp)[0].levels[level]])) }));
+      return { key: `saved:${compId}:${place}`, ...stageTwo({ [units.length]: units }), holds: {}, saved: { compId, place, board }, routes };
+    });
+}
+// The units of an opener's own board: its level 5, or a saved board's units.
+const openerUnits = (opener) => Object.values(opener.levels).at(-1);
+function openerCell(units, traits, { holds = {}, label, load }) {
+  const tile = (id) => `<span class="${holds[id] ? "early-holder" : ""}">${unitTile(id, "s", { note: holds[id] ? `Holds ${unitOf(holds[id]).name}'s items.` : "" })}</span>`;
+  const rows = `<span class="early-row">${units.filter(isFront).map(tile).join("")}</span><span class="early-row">${units.filter((id) => !isFront(id)).map(tile).join("")}</span>`;
+  const chips = traits.map(({ trait, count }) => `<span class="trait top" ${traitCard(trait, { count, units: units.filter((id) => unitOf(id).traits.includes(trait)) })}>${count} ${esc(traitName(trait))}</span>`).join("");
+  return `<div class="opener-cell"><span class="note">${label}</span><div class="early-cell" ${load} ${tipOf("Click to open it in the planner.")}>${rows}</div><span class="opener-traits">${chips}</span></div>`;
+}
+function openerHtml(opener) {
+  const first = opener.routes[0];
+  const own = opener.saved
+    ? `<div class="opener-comp"><b>Saved</b><span class="note">${esc(opener.saved.board.name)} · ${esc(opener.saved.board.stage)}</span></div>` +
+      openerCell(openerUnits(opener), Object.values(opener.traits)[0], { label: `<b>${openerUnits(opener).length} units</b>`, load: `data-opener-saved="${opener.saved.compId}:${opener.saved.place}"` })
+    : `<div class="opener-comp"><b>Opener</b><span class="note">leads to ${opener.routes.length} comp${opener.routes.length === 1 ? "" : "s"}</span></div>` +
+      OPENER_LEVELS.map((level) => openerCell(opener.levels[level], opener.traits[level], { holds: opener.holds, label: `<b>Level ${level}</b> · ${EARLY_STAGES[0][0]}`, load: `data-opener-load="${first.comp.id}:${level}:${first.option}"` })).join("");
+  const routes = opener.routes
+    .map((route) => {
+      const name = `<span class="plays" data-open="${route.comp.id}" ${tipOf(nameOf(route.comp), "Click to open the comp.")}><span class="tier t${route.comp.tier}">${route.comp.tier}</span>${esc(nameOf(route.comp))}</span>`;
+      const figures = `<span class="note">avg ${route.comp.avg_placement.toFixed(2)} · ${route.overlap} of ${openerUnits(opener).length} units</span>`;
+      const levels = ROUTE_LEVELS.map((level) => openerCell(route.levels[level], reachedTraits(route.levels[level]), { label: `<b>Level ${level}</b> · ${EARLY_STAGES[1][0]}`, load: `data-opener-load="${route.comp.id}:${level}:${route.option}"` })).join("");
+      return `<div class="opener-comp">${name}${figures}</div>${levels}`;
+    })
+    .join("");
+  return `<article class="opener ${opener.saved ? "saved" : ""}">${own}${routes || `<p class="note">No listed comp shares its units.</p>`}</article>`;
+}
+const openerList = (openers) => `<div class="openers">${openers.map(openerHtml).join("")}</div>`;
+const OPENERS_INFO =
+  "Each opener is a Stage 2 board, levels 4 and 5, and the comps it leads to, with each comp's Stage 3 levels 6 and 7.\nThe openers come from the early lines of every listed comp, as a comp's page derives them. Two openers whose level 5 boards differ by at most one unit are one.\nYour Planner boards saved under Stage 2 or Stage 3 come first, with the comps that share the most of their units.\nA comp is listed by how many of the opener's units its final board holds, then by its strength. No figure measures the opener itself: a match records only the board a player ends on.";
+function renderOpeners() {
+  showTip(null);
+  const picks = state.openerPicks;
+  const units = rosterUnits().filter((id) => unitOf(id).cost <= PICK_MOST_COST);
+  const costs = [...new Set(units.map((id) => unitOf(id).cost))];
+  el("openers").innerHTML = `<div class="stat-kinds roster-by"><span class="note">Units you hold</span><button data-opener-clear ${picks.length ? "" : "disabled"}>Clear</button></div>${costs
+    .map(
+      (cost) => `<div class="roster-cost"><span class="note">${cost} cost</span>${units
+        .filter((id) => unitOf(id).cost === cost)
+        .map((id) => `<span class="pick ${picks.includes(id) ? "on" : ""}" data-opener-pick="${id}">${unitTile(id, "m", { note: picks.includes(id) ? "Click to drop it." : "Click to list the openers that hold it." })}</span>`)
+        .join("")}</div>`,
+    )
+    .join("")}`;
+  const openers = [...savedOpeners(), ...derivedOpeners()];
+  const held = (opener) => openerUnits(opener).filter((id) => picks.includes(id)).length;
+  let body;
+  if (picks.length) {
+    const passing = openers.filter(held).sort((a, b) => held(b) - held(a));
+    body = passing.length ? section(`Openers with your units`, openerList(passing), { info: OPENERS_INFO }) : `<p class="empty">No opener holds the units you picked.</p>`;
+  } else {
+    const groups = new Map([["Saved", []]]);
+    for (const opener of openers) {
+      const [top] = opener.saved ? [] : opener.traits[OPENER_KEY_LEVEL];
+      const label = opener.saved ? "Saved" : top ? traitName(top.trait) : "No active trait";
+      groups.set(label, [...(groups.get(label) || []), opener]);
+    }
+    body = [...groups]
+      .filter(([, members]) => members.length)
+      .map(([label, members], index) => section(`${label} openers`, openerList(members), { info: index ? "" : OPENERS_INFO }))
+      .join("");
+  }
+  el("detail").innerHTML = `<div id="sheet"><header><div class="title">${MAXIMIZE}<h1>Openers</h1></div>
+    <p class="stats">${openers.length} openers from ${snap().comps.filter(isListed).length} comps${picks.length ? ` · holding ${picks.map((id) => esc(unitOf(id).name)).join(", ")}` : ""}</p></header>${body}</div>`;
+  fitWidth();
+}
+el("openers").addEventListener("click", (event) => {
+  const pick = event.target.closest("[data-opener-pick]");
+  if (event.target.closest("[data-opener-clear]")) state.openerPicks = [];
+  else if (pick) {
+    const id = pick.dataset.openerPick;
+    state.openerPicks = state.openerPicks.includes(id) ? state.openerPicks.filter((other) => other !== id) : [...state.openerPicks, id];
+  } else return;
+  renderOpeners();
+});
+// The openers themselves are drawn in the page: a click on a level opens it in the planner. A
+// click on a comp's name opens it through the page's own [data-open] handler.
+el("detail").addEventListener("click", (event) => {
+  if (state.view !== "openers") return;
+  const derived = event.target.closest("[data-opener-load]");
+  const saved = event.target.closest("[data-opener-saved]");
+  if (derived) {
+    const [compId, level, option] = derived.dataset.openerLoad.split(":");
+    loadEarly(compId, Number(level), Number(option));
+  } else if (saved) {
+    const [compId, place] = saved.dataset.openerSaved.split(":");
+    loadSaved(compId, Number(place));
+  }
+});
 
 // One emblem for each trait that has one, by the trait's name.
 function emblemItems() {
