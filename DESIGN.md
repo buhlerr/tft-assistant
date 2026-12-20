@@ -147,7 +147,9 @@ The viewport grid holds a list, a draggable 5px divider and the remaining detail
 
 The 24px column header aligns with 36px comp rows. Rows use 10px horizontal padding and 8px column gaps. Core portraits sit 2px apart. When the list narrows, columns that wrap below the row are clipped.
 
-The detail pane uses 16px vertical padding, 10px left and 22px right. Fold markers hang in a 1.3em inset. Sections wrap with a 28px column gap and flexible bases of 300px, 480px or 520px. A folded section occupies a full row. There are no viewport media queries. In the sampled board, Core and Traits stack at 1366×768 and share a row at 1920×1080.
+The desktop detail pane uses 16px vertical padding, 10px left and 22px right. Fold markers hang in a 1.3em inset. Sections wrap with a 28px column gap and flexible bases of 300px, 480px or 520px. A folded section occupies a full row. In the sampled board, Core and Traits stack at 1366×768 and share a row at 1920×1080.
+
+At 1060px and below, the tabs tighten their horizontal padding. At 640px and below, the list takes the top 40% of the viewport and details use the remaining height. The divider disappears. Maximizing details still hides the list. The Planner keeps room for a two-line match summary in narrow panes so ordinary item selections leave the board in place.
 
 ## Elevation & Depth
 

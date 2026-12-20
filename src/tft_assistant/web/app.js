@@ -926,7 +926,7 @@ Object.assign(state, { statKind: "craftable", emblemCraft: null, statSort: "avg"
 function itemStatsHtml() {
   const stats = snap().item_stats || [];
   if (!stats.length) return "";
-  const button = (attribute, value, label, on) => `<button ${attribute}="${value === null ? "" : value}" class="${on ? "on" : ""}">${label}</button>`;
+  const button = (attribute, value, label, on) => `<button ${attribute}="${value === null ? "" : value}" class="${on ? "on" : ""}" aria-pressed="${on}">${label}</button>`;
   const search = `<input id="item-search" type="search" placeholder="search items" autocomplete="off" value="${esc(state.itemSearch)}">`;
   const kinds = KINDS.map(([kind, label]) => button("data-kind", kind, label, kind === state.statKind)).join("") + search;
   const emblems =
@@ -981,7 +981,7 @@ function refreshPicks(draw) {
   const grids = () => [...document.querySelectorAll(pickGrid)];
   const index = grid ? grids().indexOf(grid) : -1;
   const position = grid ? [...grid.querySelectorAll(pickButton)].indexOf(focus) : -1;
-  const route = focus.dataset.routeToggle;
+  const control = ["data-roster-by", "data-route-toggle", "data-kind", "data-craft", "data-stat-sort"].find((key) => focus.hasAttribute(key));
   draw();
   grids().forEach((group, at) => {
     const buttons = group.querySelectorAll(pickButton);
@@ -992,7 +992,11 @@ function refreshPicks(draw) {
   if (focus.matches("[data-plan-comp], [data-picks]")) el("undo-add")?.focus();
   if (!keyboard) return;
   if (focus.id === "undo-add") (el("undo-add") || document.querySelector(".closest-match button") || el("clear-plan"))?.focus();
-  if (route) document.querySelector(`[data-route-toggle="${CSS.escape(route)}"]`)?.focus({ preventScroll: true });
+  if (control) document.querySelector(`[${control}="${CSS.escape(focus.getAttribute(control))}"]`)?.focus({ preventScroll: true });
+  if (focus.hasAttribute("data-opener-clear")) el("openers").querySelector(".pick")?.focus();
+  if (focus.id === "clear-plan") el("roster").querySelector(".pick")?.focus();
+  if (focus.id === "clear-item") el("slams").querySelector(".recipe")?.focus();
+  if (focus.id === "slam-counts") el("slam-counts")?.focus();
 }
 
 document.addEventListener("keydown", (event) => {
@@ -1095,8 +1099,15 @@ function renderMeta() {
 }
 
 function renderList() {
+  const changedView = document.body.dataset.view !== state.view;
   document.body.dataset.view = state.view;
-  for (const tab of el("tabs").children) tab.classList.toggle("on", tab.dataset.view === state.view);
+  for (const tab of el("tabs").children) {
+    const active = tab.dataset.view === state.view;
+    tab.classList.toggle("on", active);
+    tab.setAttribute("aria-current", String(active));
+    if (active && changedView) tab.scrollIntoView({ block: "nearest", inline: "nearest" });
+  }
+  if (changedView) el("detail").scrollTop = 0;
   const s = snap();
   const age = s.newest_match ? `newest match ${hoursAgo(s.newest_match)}` : "no matches";
   // A crawl goes below Master when the top of the ladder is thin, as it is when a set starts.
@@ -1832,7 +1843,7 @@ function maximize(from) {
   if (from !== 0) localStorage.setItem(LIST_RESTORE, from);
   setListWidth(0);
 }
-const MAXIMIZE = `<button id="maximize">
+const MAXIMIZE = `<button id="maximize" aria-label="Toggle full-width details">
   <span class="grow" data-tip="Give the comp page the whole window"><svg viewBox="0 0 16 16"><path d="M9.5 2H14v4.5M14 2 9 7M6.5 14H2V9.5M2 14l5-5"/></svg></span>
   <span class="shrink" data-tip="Bring the list back"><svg viewBox="0 0 16 16"><path d="M13.5 7H9V2.5M9 7l5-5M2.5 9H7v4.5M7 9l-5 5"/></svg></span>
 </button>`;
@@ -3016,7 +3027,7 @@ function rosterGroups() {
 
 function rosterHtml(board) {
   const on = new Set(Object.values(board));
-  const buttons = rosterGroupings().map(([key, label]) => `<button data-roster-by="${key}" class="${key === state.rosterBy ? "on" : ""}">${label}</button>`).join("");
+  const buttons = rosterGroupings().map(([key, label]) => `<button data-roster-by="${key}" aria-pressed="${key === state.rosterBy}" class="${key === state.rosterBy ? "on" : ""}">${label}</button>`).join("");
   return `<div class="stat-kinds roster-by"><span class="note">Group by</span>${buttons}</div>${rosterGroups()
     .map(
       ({ label, ids }) => `<div class="roster-cost"><span class="note">${esc(label)}</span>${ids
@@ -3150,7 +3161,7 @@ function plannerHtml(board) {
     <header><div class="title">${MAXIMIZE}<h1>Planner</h1>
       ${hasTeamCodes() ? `<button id="copy-plan" ${tipOf(teamCodeOf(units), cut)}>Copy team code</button>` : ""}
       ${lastAddition?.snapshot === state.snapshot ? '<button id="undo-add">Undo addition</button>' : ""}
-      <button id="clear-plan" ${tipOf("Remove all units, items and emblems.")}>Clear</button>${
+      <button id="clear-plan" aria-label="Clear units, items and emblems" ${units.length || selected.length || Object.keys(emblems).length ? "" : "disabled"} ${tipOf("Remove all units, items and emblems.")}>Clear</button>${
         boardComp ? `<button id="open-comp" data-open="${boardComp.id}" ${tipOf(`The board holds ${boardComp.core.filter((id) => units.includes(id)).length} of the ${boardComp.core.length} core units of ${nameOf(boardComp)}.`, "Click to open its page.")}>Open ${esc(nameOf(boardComp))}</button>` : ""
       }</div>
       <p class="stats">${units.length} unit${units.length === 1 ? "" : "s"} on the board. Select a unit to add or remove it. Drag or use arrow keys on the board to move it.</p></header>
