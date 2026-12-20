@@ -2439,9 +2439,15 @@ function loadEarly(compId, level, option) {
 const [OPENER_LEVELS, ROUTE_LEVELS] = EARLY_STAGES.map(([, levels]) => levels);
 const OPENER_KEY_LEVEL = OPENER_LEVELS.at(-1);
 const SAVED_ROUTES = 5;
+// Each comp gives its likeliest early line, and two openers are one when the later swaps at most
+// this many units of the first's level 5 board.
+const OPENER_LINES = 1;
+const OPENER_SWAPS = 2;
+// The items a route shows: the comp's commonest (item, holder) pairs.
+const ROUTE_ITEMS = 3;
 const PICK_MOST_COST = 4;
 const TIER_ORDER = "SABCD";
-Object.assign(state, { openerPicks: [] });
+Object.assign(state, { openerPicks: [], openRoutes: new Set() });
 const reachedTraits = (units) => activeTraits(units).filter((trait) => trait.reached);
 const finalUnits = (comp) => new Set([...comp.core, ...comp.flex.flat().flatMap((place) => place.units)]);
 const overlapOf = (units, comp) => {
@@ -2454,7 +2460,7 @@ const routeOf = (comp, option, line, units) => ({ comp, option, overlap: overlap
 function stageTwo(levels) {
   return { levels, traits: Object.fromEntries(Object.entries(levels).map(([level, units]) => [level, reachedTraits(units)])) };
 }
-// Two derived openers are one when their level 5 boards differ by at most a unit. A greedy pass
+// Two derived openers are one when their level 5 boards differ by at most `OPENER_SWAPS` units. A greedy pass
 // over the listed comps keeps the first opener's Stage 2 board and gives each comp one route.
 // They depend on the snapshot and the listed comps alone, so a pick reuses them.
 let openerCache = { key: null, openers: [] };
@@ -2463,11 +2469,11 @@ function derivedOpeners() {
   if (openerCache.key === key) return openerCache.openers;
   const openers = [];
   for (const comp of snap().comps.filter(isListed)) {
-    earlyLines(comp).forEach((line, option) => {
+    earlyLines(comp).slice(0, OPENER_LINES).forEach((line, option) => {
       const units = line.levels[OPENER_KEY_LEVEL];
       const near = openers.find((opener) => {
         const kept = new Set(opener.levels[OPENER_KEY_LEVEL]);
-        return units.filter((id) => !kept.has(id)).length + [...kept].filter((id) => !units.includes(id)).length <= 2;
+        return units.filter((id) => !kept.has(id)).length <= OPENER_SWAPS;
       });
       const opener = near || { key: [...units].sort().join(), ...stageTwo(Object.fromEntries(OPENER_LEVELS.map((level) => [level, line.levels[level]]))), holds: line.holds, saved: null, routes: [] };
       if (!near) openers.push(opener);
@@ -2511,19 +2517,29 @@ function openerHtml(opener) {
       openerCell(openerUnits(opener), Object.values(opener.traits)[0], { label: `<b>${openerUnits(opener).length} units</b>`, load: `data-opener-saved="${opener.saved.compId}:${opener.saved.place}"` })
     : `<div class="opener-comp"><b>Opener</b><span class="note">leads to ${opener.routes.length} comp${opener.routes.length === 1 ? "" : "s"}</span></div>` +
       OPENER_LEVELS.map((level) => openerCell(opener.levels[level], opener.traits[level], { holds: opener.holds, label: `<b>Level ${level}</b> · ${EARLY_STAGES[0][0]}`, load: `data-opener-load="${first.comp.id}:${level}:${first.option}"` })).join("");
+  // A comp shows its name, figures and items; a click on "Stage 3" shows its levels 6 and 7.
   const routes = opener.routes
     .map((route) => {
       const name = `<span class="plays" data-open="${route.comp.id}" ${tipOf(nameOf(route.comp), "Click to open the comp.")}><span class="tier t${route.comp.tier}">${route.comp.tier}</span>${esc(nameOf(route.comp))}</span>`;
       const figures = `<span class="note">avg ${route.comp.avg_placement.toFixed(2)} · ${route.overlap} of ${openerUnits(opener).length} units</span>`;
-      const levels = ROUTE_LEVELS.map((level) => openerCell(route.levels[level], reachedTraits(route.levels[level]), { label: `<b>Level ${level}</b> · ${EARLY_STAGES[1][0]}`, load: `data-opener-load="${route.comp.id}:${level}:${route.option}"` })).join("");
-      return `<div class="opener-comp">${name}${figures}</div>${levels}`;
+      const items = route.comp.items
+        .slice(0, ROUTE_ITEMS)
+        .map((pick) => `<span class="route-item">${itemIcon(pick.item, { note: `On ${unitOf(pick.holder).name}, ${pct(pick.share)} of the comp's boards.` })}<span class="joint">→</span>${unitTile(pick.holder, "s")}</span>`)
+        .join("");
+      const id = `${opener.key}|${route.comp.id}`;
+      const open = state.openRoutes.has(id);
+      const toggle = `<button class="route-toggle" data-route-toggle="${esc(id)}">${open ? "▾" : "▸"} ${EARLY_STAGES[1][0]}</button>`;
+      const levels = open
+        ? `<span></span>` + ROUTE_LEVELS.map((level) => openerCell(route.levels[level], reachedTraits(route.levels[level]), { label: `<b>Level ${level}</b> · ${EARLY_STAGES[1][0]}`, load: `data-opener-load="${route.comp.id}:${level}:${route.option}"` })).join("")
+        : "";
+      return `<div class="opener-comp">${name}${figures}</div><div class="route-items">${items}${toggle}</div>${levels}`;
     })
     .join("");
   return `<article class="opener ${opener.saved ? "saved" : ""}">${own}${routes || `<p class="note">No listed comp shares its units.</p>`}</article>`;
 }
 const openerList = (openers) => `<div class="openers">${openers.map(openerHtml).join("")}</div>`;
 const OPENERS_INFO =
-  "Each opener is a Stage 2 board, levels 4 and 5, and the comps it leads to, with each comp's Stage 3 levels 6 and 7.\nThe openers come from the early lines of every listed comp, as a comp's page derives them. Two openers whose level 5 boards differ by at most one unit are one.\nYour Planner boards saved under Stage 2 or Stage 3 come first, with the comps that share the most of their units.\nA comp is listed by how many of the opener's units its final board holds, then by its strength. No figure measures the opener itself: a match records only the board a player ends on.";
+  "Each opener is a Stage 2 board, levels 4 and 5, and the comps it leads to, with each comp's Stage 3 levels 6 and 7.\nThe openers come from the early lines of every listed comp, as a comp's page derives them. Each comp gives its likeliest line, and two openers whose level 5 boards differ by at most two units are one.\nYour Planner boards saved under Stage 2 or Stage 3 come first, with the comps that share the most of their units.\nA comp is listed by how many of the opener's units its final board holds, then by its strength. Beside it are the items its boards build most, each on the unit that holds it; click Stage 3 for its levels 6 and 7. No figure measures the opener itself: a match records only the board a player ends on.";
 function renderOpeners() {
   showTip(null);
   const picks = state.openerPicks;
@@ -2572,6 +2588,13 @@ el("openers").addEventListener("click", (event) => {
 // click on a comp's name opens it through the page's own [data-open] handler.
 el("detail").addEventListener("click", (event) => {
   if (state.view !== "openers") return;
+  const toggle = event.target.closest("[data-route-toggle]");
+  if (toggle) {
+    const id = toggle.dataset.routeToggle;
+    if (!state.openRoutes.delete(id)) state.openRoutes.add(id);
+    renderOpeners();
+    return;
+  }
   const derived = event.target.closest("[data-opener-load]");
   const saved = event.target.closest("[data-opener-saved]");
   if (derived) {

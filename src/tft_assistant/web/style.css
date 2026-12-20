@@ -205,6 +205,9 @@ h1 .augment-icon { width: 36px; height: 36px; }
 .opener-cell { display: flex; flex-direction: column; gap: 2px; }
 .opener-traits { display: flex; flex-wrap: wrap; gap: 3px; max-width: 220px; }
 .opener-traits .trait { padding: 0 6px; font-size: 11px; }
+.route-items { grid-column: 2 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; padding-top: 16px; }
+.route-item { display: inline-flex; align-items: center; gap: 3px; }
+.route-toggle { font-size: 11px; }
 .board.mini { gap: 2px; padding: 5px 14px 5px 5px; }
 .board.mini .line { gap: 2px; }
 .board.mini .line:nth-child(even) { margin-left: 12px; }
