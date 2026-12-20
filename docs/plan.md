@@ -720,6 +720,10 @@ wide or more. The stylesheet's `--full-list` adds the Comp column's width, which
 width of the rest. The browser keeps the width that was asked for, and a double-click on the border resets it. The detail pane marks the
 three-starred units on their pictures.
 
+At viewport widths up to 640 pixels the list sits above the detail pane. The list keeps
+40% of the height and the panes scroll independently. The saved desktop divider position
+applies again when the window widens, capped to leave 300 pixels for details.
+
 A button in the comp page's top left corner maximizes the page: the list goes to no width and
 the page has the whole window. The button then restores the width the list had. A drag of the
 border past the middle of the narrowest list, 130 pixels, maximizes the page too, and a drag

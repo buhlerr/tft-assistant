@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-20T22:12:01.743984Z",
+  "generatedAt": "2026-12-20T22:42:20.926446Z",
   "title": "Design System: TFT Assistant",
   "extensions": {
     "colorMeta": {
@@ -291,7 +291,16 @@
         "purpose": "Thumb position and track and thumb backgrounds"
       }
     ],
-    "breakpoints": []
+    "breakpoints": [
+      {
+        "name": "stacked-panes",
+        "value": "640px"
+      },
+      {
+        "name": "compact-tabs",
+        "value": "1060px"
+      }
+    ]
   },
   "components": [
     {
