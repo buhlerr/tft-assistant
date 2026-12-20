@@ -1,0 +1,396 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-20T22:07:30.314098Z",
+  "title": "Design System: TFT Assistant",
+  "extensions": {
+    "colorMeta": {
+      "base": {
+        "role": "neutral",
+        "displayName": "Base",
+        "canonical": "#1e1e2e",
+        "tonalRamp": [
+          "#0a0b0f",
+          "#23232c",
+          "#404150",
+          "#616174",
+          "#838498",
+          "#a8a9be",
+          "#cbccde",
+          "#edeef4"
+        ]
+      },
+      "mantle": {
+        "role": "neutral",
+        "displayName": "Mantle",
+        "canonical": "#181825",
+        "tonalRamp": [
+          "#0b0b0f",
+          "#23232b",
+          "#41414e",
+          "#616272",
+          "#848495",
+          "#a8a9bb",
+          "#ccccdc",
+          "#eeeef3"
+        ]
+      },
+      "crust": {
+        "role": "neutral",
+        "displayName": "Crust",
+        "canonical": "#11111b",
+        "tonalRamp": [
+          "#0b0b0e",
+          "#23232a",
+          "#41414b",
+          "#61626f",
+          "#848592",
+          "#a9a9b8",
+          "#ccccd9",
+          "#eeeef2"
+        ]
+      },
+      "surface0": {
+        "role": "neutral",
+        "displayName": "Surface0",
+        "canonical": "#313244",
+        "tonalRamp": [
+          "#0a0b10",
+          "#22232d",
+          "#404151",
+          "#606175",
+          "#838499",
+          "#a7a9bf",
+          "#caccdf",
+          "#edeef4"
+        ]
+      },
+      "surface1": {
+        "role": "neutral",
+        "displayName": "Surface1",
+        "canonical": "#45475a",
+        "tonalRamp": [
+          "#0a0b10",
+          "#22232d",
+          "#3f4151",
+          "#5f6276",
+          "#82849a",
+          "#a6a9bf",
+          "#caccdf",
+          "#edeef4"
+        ]
+      },
+      "surface2": {
+        "role": "neutral",
+        "displayName": "Surface2",
+        "canonical": "#585b70",
+        "tonalRamp": [
+          "#0a0b10",
+          "#22232e",
+          "#3f4152",
+          "#5f6277",
+          "#81859b",
+          "#a6a9c1",
+          "#c9cce1",
+          "#edeef5"
+        ]
+      },
+      "text": {
+        "role": "neutral",
+        "displayName": "Text",
+        "canonical": "#cdd6f4",
+        "tonalRamp": [
+          "#090b11",
+          "#202330",
+          "#3c4156",
+          "#5b627c",
+          "#7d85a0",
+          "#a1aac6",
+          "#c5cde6",
+          "#ebeef7"
+        ]
+      },
+      "subtext": {
+        "role": "neutral",
+        "displayName": "Subtext",
+        "canonical": "#bac2de",
+        "tonalRamp": [
+          "#090b11",
+          "#202330",
+          "#3c4155",
+          "#5b627b",
+          "#7e859f",
+          "#a2aac5",
+          "#c6cde4",
+          "#eceef6"
+        ]
+      },
+      "muted": {
+        "role": "neutral",
+        "displayName": "Muted",
+        "canonical": "#9399b2",
+        "tonalRamp": [
+          "#090b10",
+          "#21232f",
+          "#3d4153",
+          "#5d6279",
+          "#7f859d",
+          "#a3aac3",
+          "#c7cde3",
+          "#eceef6"
+        ]
+      },
+      "grey": {
+        "role": "neutral",
+        "displayName": "Grey",
+        "canonical": "#9399b2",
+        "tonalRamp": [
+          "#090b10",
+          "#21232f",
+          "#3d4153",
+          "#5d6279",
+          "#7f859d",
+          "#a3aac3",
+          "#c7cde3",
+          "#eceef6"
+        ]
+      },
+      "mauve": {
+        "role": "primary",
+        "displayName": "Mauve",
+        "canonical": "#cba6f7",
+        "tonalRamp": [
+          "#0f0618",
+          "#2c1a3e",
+          "#4f326d",
+          "#734f99",
+          "#9773bf",
+          "#bc97e7",
+          "#dbbfff",
+          "#f3eaff"
+        ]
+      },
+      "blue": {
+        "role": "secondary",
+        "displayName": "Blue",
+        "canonical": "#89b4fa",
+        "tonalRamp": [
+          "#030b1b",
+          "#102343",
+          "#234174",
+          "#3c62a2",
+          "#5d86c9",
+          "#81acf1",
+          "#b2cfff",
+          "#e5efff"
+        ]
+      },
+      "green": {
+        "role": "secondary",
+        "displayName": "Green",
+        "canonical": "#a6e3a1",
+        "tonalRamp": [
+          "#030f03",
+          "#0f2b0d",
+          "#204e1e",
+          "#3a7337",
+          "#5d9759",
+          "#81bd7d",
+          "#abdea7",
+          "#e3f4e2"
+        ]
+      },
+      "yellow": {
+        "role": "secondary",
+        "displayName": "Yellow",
+        "canonical": "#f9e2af",
+        "tonalRamp": [
+          "#0f0a02",
+          "#2d230a",
+          "#504019",
+          "#756031",
+          "#998454",
+          "#bea877",
+          "#dfcca2",
+          "#f4eee0"
+        ]
+      },
+      "red": {
+        "role": "secondary",
+        "displayName": "Red",
+        "canonical": "#f38ba8",
+        "tonalRamp": [
+          "#190309",
+          "#401021",
+          "#6f233d",
+          "#9c3e5c",
+          "#c4617f",
+          "#ee86a3",
+          "#ffb6c8",
+          "#ffe8ed"
+        ]
+      },
+      "peach": {
+        "role": "secondary",
+        "displayName": "Peach",
+        "canonical": "#fab387",
+        "tonalRamp": [
+          "#160701",
+          "#391b05",
+          "#65330e",
+          "#905126",
+          "#b67449",
+          "#de996d",
+          "#fbbf9a",
+          "#ffeade"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "body": {
+        "displayName": "Body",
+        "purpose": "Rows and detail text"
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Comp name and Explorer summary"
+      },
+      "tab": {
+        "displayName": "Tab",
+        "purpose": "View navigation"
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Sections and column headers"
+      },
+      "caption": {
+        "displayName": "Caption",
+        "purpose": "Unit names"
+      }
+    },
+    "shadows": [
+      {
+        "name": "Suggestions",
+        "value": "0 8px 24px rgb(0 0 0 / 45%)",
+        "purpose": "separate matches from the rows underneath."
+      },
+      {
+        "name": "Selection",
+        "value": "inset 3px 0 0 var(--mauve)",
+        "purpose": "marks comps, augments and picked statistics."
+      },
+      {
+        "name": "Picked item",
+        "value": "0 0 0 1px var(--mauve)",
+        "purpose": "reinforces the matching border without changing dimensions."
+      }
+    ],
+    "motion": [
+      {
+        "name": "switch",
+        "value": "0.12s ease",
+        "purpose": "Thumb position and track and thumb backgrounds"
+      }
+    ],
+    "breakpoints": []
+  },
+  "components": [
+    {
+      "name": "Navigation",
+      "kind": "nav",
+      "refersTo": "tab",
+      "description": "Switch between views while keeping the current tab underlined.",
+      "html": "<div class=\"ds-demo\"><nav class=\"ds-nav\"><button>Meta</button><button aria-current=\"page\">Comps</button><button>Items</button></nav></div>",
+      "css": ".ds-demo{--base:#1e1e2e;--mantle:#181825;--crust:#11111b;--surface0:#313244;--surface1:#45475a;--surface2:#585b70;--text:#cdd6f4;--subtext:#bac2de;--muted:#9399b2;--grey:#9399b2;--mauve:#cba6f7;--blue:#89b4fa;--green:#a6e3a1;--yellow:#f9e2af;--red:#f38ba8;--peach:#fab387;background:var(--base);color:var(--text);font:14px/1.4 -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Arial, sans-serif;padding:10px}.ds-demo button:enabled,.ds-demo button:enabled:hover,.ds-demo button:enabled:active{cursor:pointer}.ds-demo button:focus-visible,.ds-demo input[type=search]:focus-visible{outline:revert}.ds-demo input:hover,.ds-demo input:active{cursor:auto}.ds-nav{display:flex;gap:2px;padding:8px 10px 0;border-bottom:1px solid var(--surface0);background:var(--mantle)}.ds-nav button{font:inherit;font-weight:600;color:var(--subtext);background:none;border:0;border-bottom:2px solid transparent;padding:4px 12px 6px}.ds-nav button:hover,.ds-nav button[aria-current]{color:var(--text)}.ds-nav button[aria-current]{border-bottom-color:var(--mauve)}"
+    },
+    {
+      "name": "Board filter",
+      "kind": "input",
+      "refersTo": "filter",
+      "description": "Find a unit, trait, item or level.",
+      "html": "<div class=\"ds-demo\"><div class=\"ds-filter\"><input type=\"search\" aria-label=\"Filter\" placeholder=\"unit, trait, item or level\"></div></div>",
+      "css": ".ds-demo{--base:#1e1e2e;--mantle:#181825;--crust:#11111b;--surface0:#313244;--surface1:#45475a;--surface2:#585b70;--text:#cdd6f4;--subtext:#bac2de;--muted:#9399b2;--grey:#9399b2;--mauve:#cba6f7;--blue:#89b4fa;--green:#a6e3a1;--yellow:#f9e2af;--red:#f38ba8;--peach:#fab387;background:var(--base);color:var(--text);font:14px/1.4 -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Arial, sans-serif;padding:10px}.ds-demo button:enabled,.ds-demo button:enabled:hover,.ds-demo button:enabled:active{cursor:pointer}.ds-demo button:focus-visible,.ds-demo input[type=search]:focus-visible{outline:revert}.ds-demo input:hover,.ds-demo input:active{cursor:auto}.ds-filter{display:flex;gap:4px;background:var(--crust);border:1px solid var(--surface1);border-radius:4px;padding:3px 6px}.ds-filter:focus-within{border-color:var(--mauve)}.ds-filter input{font:inherit;flex:1;min-width:90px;color:inherit;background:none;border:0;padding:3px 2px}"
+    },
+    {
+      "name": "Filter chip",
+      "kind": "chip",
+      "refersTo": "filter-chip",
+      "description": "Remove one active constraint.",
+      "html": "<div class=\"ds-demo\"><span class=\"ds-chip\">Bodyguard<button aria-label=\"Remove Bodyguard\">×</button></span></div>",
+      "css": ".ds-demo{--base:#1e1e2e;--mantle:#181825;--crust:#11111b;--surface0:#313244;--surface1:#45475a;--surface2:#585b70;--text:#cdd6f4;--subtext:#bac2de;--muted:#9399b2;--grey:#9399b2;--mauve:#cba6f7;--blue:#89b4fa;--green:#a6e3a1;--yellow:#f9e2af;--red:#f38ba8;--peach:#fab387;background:var(--base);color:var(--text);font:14px/1.4 -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Arial, sans-serif;padding:10px}.ds-demo button:enabled,.ds-demo button:enabled:hover,.ds-demo button:enabled:active{cursor:pointer}.ds-demo button:focus-visible,.ds-demo input[type=search]:focus-visible{outline:revert}.ds-demo input:hover,.ds-demo input:active{cursor:auto}.ds-chip{display:inline-flex;align-items:center;background:var(--surface0);border-radius:4px;padding:1px 2px 1px 7px;font-size:12.5px;white-space:nowrap}.ds-chip button{font:inherit;padding:0 5px;background:none;border:0;color:var(--subtext)}.ds-chip button:hover{color:var(--red)}"
+    },
+    {
+      "name": "Save board",
+      "kind": "button",
+      "refersTo": "save",
+      "description": "Compare enabled and disabled planner actions.",
+      "html": "<div class=\"ds-demo\"><button class=\"ds-save\">Save</button> <button class=\"ds-save\" disabled>Save</button></div>",
+      "css": ".ds-demo{--base:#1e1e2e;--mantle:#181825;--crust:#11111b;--surface0:#313244;--surface1:#45475a;--surface2:#585b70;--text:#cdd6f4;--subtext:#bac2de;--muted:#9399b2;--grey:#9399b2;--mauve:#cba6f7;--blue:#89b4fa;--green:#a6e3a1;--yellow:#f9e2af;--red:#f38ba8;--peach:#fab387;background:var(--base);color:var(--text);font:14px/1.4 -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Arial, sans-serif;padding:10px}.ds-demo button:enabled,.ds-demo button:enabled:hover,.ds-demo button:enabled:active{cursor:pointer}.ds-demo button:focus-visible,.ds-demo input[type=search]:focus-visible{outline:revert}.ds-demo input:hover,.ds-demo input:active{cursor:auto}.ds-save{font:inherit;font-size:12.5px;color:var(--text);background:var(--crust);border:1px solid var(--surface1);border-radius:4px;padding:3px 7px}.ds-save:disabled{opacity:.4;cursor:default}"
+    },
+    {
+      "name": "Statistic",
+      "kind": "button",
+      "refersTo": "stat-kind",
+      "description": "Choose a group of statistics.",
+      "html": "<div class=\"ds-demo\"><button class=\"ds-stat\" aria-pressed=\"false\">Units</button></div>",
+      "css": ".ds-demo{--base:#1e1e2e;--mantle:#181825;--crust:#11111b;--surface0:#313244;--surface1:#45475a;--surface2:#585b70;--text:#cdd6f4;--subtext:#bac2de;--muted:#9399b2;--grey:#9399b2;--mauve:#cba6f7;--blue:#89b4fa;--green:#a6e3a1;--yellow:#f9e2af;--red:#f38ba8;--peach:#fab387;background:var(--base);color:var(--text);font:14px/1.4 -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Arial, sans-serif;padding:10px}.ds-demo button:enabled,.ds-demo button:enabled:hover,.ds-demo button:enabled:active{cursor:pointer}.ds-demo button:focus-visible,.ds-demo input[type=search]:focus-visible{outline:revert}.ds-demo input:hover,.ds-demo input:active{cursor:auto}.ds-stat{font:inherit;font-size:12px;color:var(--subtext);background:var(--crust);border:1px solid var(--surface1);border-radius:4px;padding:2px 9px}.ds-stat:hover{color:var(--text)}.ds-stat[aria-pressed=true]{background:var(--mauve);border-color:var(--mauve);color:var(--crust)}"
+    },
+    {
+      "name": "Selected statistic",
+      "kind": "button",
+      "refersTo": "stat-kind-active",
+      "description": "Choose a group of statistics.",
+      "html": "<div class=\"ds-demo\"><button class=\"ds-stat\" aria-pressed=\"true\">Units</button></div>",
+      "css": ".ds-demo{--base:#1e1e2e;--mantle:#181825;--crust:#11111b;--surface0:#313244;--surface1:#45475a;--surface2:#585b70;--text:#cdd6f4;--subtext:#bac2de;--muted:#9399b2;--grey:#9399b2;--mauve:#cba6f7;--blue:#89b4fa;--green:#a6e3a1;--yellow:#f9e2af;--red:#f38ba8;--peach:#fab387;background:var(--base);color:var(--text);font:14px/1.4 -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Arial, sans-serif;padding:10px}.ds-demo button:enabled,.ds-demo button:enabled:hover,.ds-demo button:enabled:active{cursor:pointer}.ds-demo button:focus-visible,.ds-demo input[type=search]:focus-visible{outline:revert}.ds-demo input:hover,.ds-demo input:active{cursor:auto}.ds-stat{font:inherit;font-size:12px;color:var(--subtext);background:var(--crust);border:1px solid var(--surface1);border-radius:4px;padding:2px 9px}.ds-stat:hover{color:var(--text)}.ds-stat[aria-pressed=true]{background:var(--mauve);border-color:var(--mauve);color:var(--crust)}"
+    },
+    {
+      "name": "Selected comp",
+      "kind": "custom",
+      "refersTo": "comp-row-selected",
+      "description": "Keep the chosen comp visible beside its average placement.",
+      "html": "<div class=\"ds-demo\"><button class=\"ds-row\"><b>S</b>Bodyguard Jax<span>2.94</span></button></div>",
+      "css": ".ds-demo{--base:#1e1e2e;--mantle:#181825;--crust:#11111b;--surface0:#313244;--surface1:#45475a;--surface2:#585b70;--text:#cdd6f4;--subtext:#bac2de;--muted:#9399b2;--grey:#9399b2;--mauve:#cba6f7;--blue:#89b4fa;--green:#a6e3a1;--yellow:#f9e2af;--red:#f38ba8;--peach:#fab387;background:var(--base);color:var(--text);font:14px/1.4 -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Arial, sans-serif;padding:10px}.ds-demo button:enabled,.ds-demo button:enabled:hover,.ds-demo button:enabled:active{cursor:pointer}.ds-demo button:focus-visible,.ds-demo input[type=search]:focus-visible{outline:revert}.ds-demo input:hover,.ds-demo input:active{cursor:auto}.ds-row{font:inherit;color:inherit;display:flex;align-items:center;gap:8px;width:100%;height:36px;padding:4px 10px;border:0;border-bottom:1px solid var(--crust);background:var(--surface0);box-shadow:inset 3px 0 0 var(--mauve)}.ds-row b{width:22px;line-height:22px;background:var(--red);color:var(--crust);border-radius:4px}.ds-row span{margin-left:auto;font-variant-numeric:tabular-nums;color:var(--subtext)}"
+    },
+    {
+      "name": "Unit card",
+      "kind": "card",
+      "refersTo": "unit-card",
+      "description": "Show a holder in an item group. The silhouette stands in for game art.",
+      "html": "<div class=\"ds-demo\"><button class=\"ds-card\"><svg width=\"48\" height=\"48\" viewBox=\"0 0 48 48\" aria-hidden=\"true\"><path fill=\"currentColor\" d=\"M24 7a8 8 0 1 1 0 16 8 8 0 1 1 0-16M7 41q0-15 17-15t17 15Z\"/></svg>Jax</button></div>",
+      "css": ".ds-demo{--base:#1e1e2e;--mantle:#181825;--crust:#11111b;--surface0:#313244;--surface1:#45475a;--surface2:#585b70;--text:#cdd6f4;--subtext:#bac2de;--muted:#9399b2;--grey:#9399b2;--mauve:#cba6f7;--blue:#89b4fa;--green:#a6e3a1;--yellow:#f9e2af;--red:#f38ba8;--peach:#fab387;background:var(--base);color:var(--text);font:14px/1.4 -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Arial, sans-serif;padding:10px}.ds-demo button:enabled,.ds-demo button:enabled:hover,.ds-demo button:enabled:active{cursor:pointer}.ds-demo button:focus-visible,.ds-demo input[type=search]:focus-visible{outline:revert}.ds-demo input:hover,.ds-demo input:active{cursor:auto}.ds-card{display:flex;align-items:flex-start;gap:8px;padding:6px 10px 6px 6px;font:inherit;color:inherit;background:var(--mantle);border:1px solid var(--surface0);border-radius:6px}.ds-card:hover{border-color:var(--surface2)}.ds-card svg{box-sizing:border-box;background:var(--crust);color:var(--grey);border:2px solid var(--green);border-radius:6px}"
+    },
+    {
+      "name": "List switch",
+      "kind": "custom",
+      "refersTo": "switch",
+      "description": "Toggle expanded subcomps.",
+      "html": "<div class=\"ds-demo\"><label class=\"ds-switch\"><input type=\"checkbox\" checked><i></i>Expand all subcomps</label></div>",
+      "css": ".ds-demo{--base:#1e1e2e;--mantle:#181825;--crust:#11111b;--surface0:#313244;--surface1:#45475a;--surface2:#585b70;--text:#cdd6f4;--subtext:#bac2de;--muted:#9399b2;--grey:#9399b2;--mauve:#cba6f7;--blue:#89b4fa;--green:#a6e3a1;--yellow:#f9e2af;--red:#f38ba8;--peach:#fab387;background:var(--base);color:var(--text);font:14px/1.4 -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Arial, sans-serif;padding:10px}.ds-demo button:enabled,.ds-demo button:enabled:hover,.ds-demo button:enabled:active{cursor:pointer}.ds-demo button:focus-visible,.ds-demo input[type=search]:focus-visible{outline:revert}.ds-demo input:hover,.ds-demo input:active{cursor:auto}.ds-switch{display:flex;align-items:center;gap:6px;color:var(--subtext);font-size:12px;cursor:pointer}.ds-switch input{position:absolute;opacity:0}.ds-switch i{width:26px;height:14px;border-radius:7px;background:var(--surface1);position:relative;transition:background .12s}.ds-switch i:after{content:\"\";position:absolute;left:1px;top:1px;width:12px;height:12px;border-radius:50%;background:var(--subtext);transition:left .12s,background .12s}.ds-switch input:checked+i{background:var(--mauve)}.ds-switch input:checked+i:after{left:13px;background:var(--crust)}.ds-switch input:focus-visible+i{outline:2px solid var(--mauve);outline-offset:2px}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Coach's Clipboard",
+    "overview": "The list keeps the alternatives in sight while the open sheet explains one comp. A player can follow a portrait from the list to its larger version in Core, then find the same unit beside its items.\n\nThe sheet uses closely related tones, compact controls and a single floating shadow for suggestions. Keep the reference quiet enough for the game to hold the player's attention. A change of selection leaves a steady mark that the player can find again after looking away.",
+    "keyCharacteristics": [
+      "A persistent list beside a flexible detail sheet.",
+      "Small portraits for comparison and larger portraits for recognition.",
+      "Aligned figures, short labels and restrained selection marks."
+    ],
+    "rules": [
+      {
+        "name": "The Selection Rule",
+        "body": "Move the pointer off a selected row. Its 3px inset stripe must still identify it beside a hovered neighbor.",
+        "section": "colors"
+      }
+    ],
+    "dos": [
+      "Do keep the 24px portraits in the list aligned with their 36px rows.",
+      "Do pair tier colors with letters and keep comparable figures in tabular numerals.",
+      "Do let sections wrap when the detail pane loses width."
+    ],
+    "donts": [
+      "Don't use glow or attention-grabbing animation to announce a selection.",
+      "Don't give persistent cards the shadow used by filter suggestions.",
+      "Don't interpret every red mark as a poor result. Check the badge or metric first."
+    ]
+  }
+}
