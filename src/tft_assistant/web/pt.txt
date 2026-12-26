@@ -1,0 +1,875 @@
+# The page in Brazilian Portuguese: what `build.in_portuguese` swaps in `index.html` and `app.js`.
+#
+# A line that starts with "- " is text of the page's source, exactly as written there, and the "+ "
+# line under it replaces every occurrence. The pairs apply in order, so a longer text comes before a
+# shorter one it holds. `tests/test_portuguese.py` names each pair the source no longer has, and each
+# English sentence that has no pair.
+#
+# The words are the game's own Portuguese client's: aprimoramento, característica, estágio, custo 4,
+# carregador, tabuleiro, casa (a hex), usuário (an item's holder), atualizar (to reroll the shop).
+# "Reroll", "Fast 9", "tier" and "pivô" have no name in the client and are the players' words.
+
+# ── index.html ──
+- <html lang="en">
++ <html lang="pt-BR">
+- <a id="language" href="pt.html" lang="pt-BR" title="Ver em português">PT</a>
++ <a id="language" href="index.html" lang="en" title="View in English">EN</a>
+- The version of TFT Assistant that built this page
++ A versão do TFT Assistant que montou esta página
+- title="The live patch's strongest comps, and the comps whose play rate moved">Meta<
++ title="As composições mais fortes do patch atual e as que mudaram de taxa de uso">Meta<
+- title="The comps, and one comp's page">Comps<
++ title="As composições e a página de cada uma">Composições<
+- title="Which items are safe to build early, and which units build alike">Items<
++ title="Quais itens são seguros de montar cedo e quais unidades usam os mesmos itens">Itens<
+- title="Build a board from the roster and see its traits and the comps it is close to">Planner<
++ title="Monte um tabuleiro e veja as características dele e as composições mais próximas">Planejador<
+- title="The Stage 2 boards, and the comps each leads to: pick the units you hold early">Openers<
++ title="Os tabuleiros do Estágio 2 e as composições a que cada um leva: escolha as unidades que você tem no começo">Aberturas<
+- title="The set's augments, and the comps you recommend each for">Augments<
++ title="Os aprimoramentos do conjunto e as composições para as quais você recomenda cada um">Aprimoramentos<
+- title="Filter every board by unit, item, trait and level, and read how units, items and traits do under the filter">Explorer<
++ title="Filtre todos os tabuleiros por unidade, item, característica e nível, e veja como cada um se sai com o filtro">Explorador<
+- Which matches the page shows
++ Quais partidas a página mostra
+- Enter keeps a filter and starts another. Backspace in the empty box removes the last one.
++ Enter guarda o filtro e começa outro. Backspace com a caixa vazia remove o último.
+- placeholder="unit, trait, item or level"
++ placeholder="unidade, característica, item ou nível"
+- Show each unit's name under its picture, and a table row's name beside its picture
++ Mostra o nome de cada unidade embaixo da imagem e o nome de cada linha de tabela ao lado da imagem
+- checked>names</label>
++ checked>nomes</label>
+- Show a second column, Adj, beside each average placement: the average among boards that ended at the same level. A board holds a five-cost unit because it reached a high level, and this takes that out. It says less for a comp that stays at a low level by design.
++ Mostra uma segunda coluna, Ajust., ao lado de cada colocação média: a média entre os tabuleiros que terminaram no mesmo nível. Um tabuleiro tem uma unidade de custo 5 porque chegou a um nível alto, e isto desconta esse efeito. Diz menos sobre uma composição que fica em nível baixo de propósito.
+- >level-adjusted</label>
++ >ajustar por nível</label>
+- List the comps that under 1 in 100 boards play
++ Lista as composições usadas em menos de 1 a cada 100 tabuleiros
+- Under each comp, list the comp with each group of units its boards add to the core
++ Embaixo de cada composição, lista as versões dela com cada grupo de unidades que os tabuleiros somam ao núcleo
+- Expand all subcomps
++ Abrir todas as variações
+- Drag to resize the list, or to the left edge to hide it. Double-click to reset it.
++ Arraste para mudar a largura da lista, ou até a borda esquerda para escondê-la. Clique duplo restaura.
+
+# ── Trends and shared cells ──
+- "The average placement among boards that ended at the same level."
++ "A colocação média entre os tabuleiros que terminaram no mesmo nível."
+- `${+days.toFixed(1)} day${days === 1 ? "" : "s"}` : `${Math.round(days * 24)} hours`
++ `${String(+days["toFixed"](1)).replace(".", ",")} dia${days === 1 ? "" : "s"}` : `${Math.round(days * 24)} horas`
+- `Average placement ${trend.earlier_avg.toFixed(2)} before, ${trend.recent_avg.toFixed(2)} in them.`
++ `Colocação média ${trend.earlier_avg.toFixed(2)} antes e ${trend.recent_avg.toFixed(2)} nesse período.`
+- `On ${(trend.earlier_share * 100).toFixed(1)}% of boards before the last ${windowText(snap().recent_days)}, ${(trend.recent_share * 100).toFixed(1)}% in them.`
++ `Em ${(trend.earlier_share * 100).toFixed(1)}% dos tabuleiros antes do período recente (${windowText(snap().recent_days)}) e em ${(trend.recent_share * 100).toFixed(1)}% dentro dele.`
+- "The change is within noise."
++ "A mudança está dentro da variação normal."
+- `${((at / (trend.days.length - 1)) * 76 + 2).toFixed(1)},${(18 - (share / top) * 15).toFixed(1)}`
++ `${((at / (trend.days.length - 1)) * 76 + 2)["toFixed"](1)},${(18 - (share / top) * 15)["toFixed"](1)}`
+- "Play rate by day."
++ "Taxa de uso por dia."
+- unit.cost && `${unit.cost} cost`
++ unit.cost && `Custo ${unit.cost}`
+- `level ${comp.roll_level}`, ...units
++ `nível ${comp.roll_level}`, ...units
+- `${nameOf(comp)} with ${names}: ${pct(sub.share)} of its boards`
++ `${nameOf(comp)} com ${names}: ${pct(sub.share)} dos tabuleiros dela`
+
+# ── Categories ──
+- items: "Item Dependent"
++ items: "Depende de item"
+- "The comp takes units to three stars, so it rolls at a low level."
++ "A composição leva unidades a 3 estrelas, então atualiza a loja em nível baixo."
+- "The comp levels to 9 before it rolls."
++ "A composição sobe até o nível 9 antes de atualizar a loja."
+- "The comp's carry has an item its boards place clearly worse without."
++ "O carregador da composição tem um item sem o qual os tabuleiros ficam claramente piores."
+- `The comp fields ${categoryName(category)} as a vertical.`
++ `A composição investe em ${categoryName(category)} como característica principal.`
+- "A category you added."
++ "Uma categoria que você criou."
+- Take this comp out of the category
++ Tirar esta composição da categoria
+- placeholder="add a category"
++ placeholder="adicionar categoria"
+- "Enter puts this comp in the category. A name no category has starts one."
++ "Enter põe esta composição na categoria. Um nome que ainda não existe cria uma nova."
+
+# ── Augments ──
+- { 1: "Silver", 2: "Gold", 3: "Prismatic" }
++ { 1: "Prata", 2: "Ouro", 3: "Prismático" }
+- "All tiers"
++ "Todos"
+- "The pick that offers an augment: the first at stage 2-1, the second at 3-2, the third at 4-2.", "Read from marks in the game's data whose names are hidden, so treat it as likely, not certain."
++ "A escolha em que o aprimoramento aparece: a primeira no estágio 2-1, a segunda no 3-2 e a terceira no 4-2.", "Lido de marcações sem nome nos dados do jogo, então considere provável, não garantido."
+- "Any stage"
++ "Qualquer estágio"
+- "Click to see the augment and the comps it is on."
++ "Clique para ver o aprimoramento e as composições em que ele está."
+- Take this augment off the comp
++ Tirar este aprimoramento da composição
+- "Open the augments, with their pictures, to put some on this comp or take some off."
++ "Abre os aprimoramentos, com imagens, para pôr ou tirar desta composição."
+- mine.length ? "Edit" : "Add augments"
++ mine.length ? "Editar" : "Adicionar aprimoramentos"
+- "These are your own augments for this comp.", "Click to drop them and show the guide's."
++ "Estes são os aprimoramentos que você escolheu para esta composição.", "Clique para descartá-los e mostrar os do guia."
+- >Use the guide's<
++ >Usar os do guia<
+- "The augments for this comp. No match records augments, so they come from TFT Academy's guide for the comp, where it has one, until you choose your own.\nThe guide's advice is in the comp's notes.\nThe button opens every augment with its picture: click one to put it on the comp, and again to take it off. An augment's × takes it off too."
++ "Os aprimoramentos desta composição. As partidas não registram aprimoramentos, então eles vêm do guia do TFT Academy, quando existe, até você escolher os seus.\nAs dicas do guia estão nas notas da composição.\nO botão abre todos os aprimoramentos com imagem: clique em um para pôr na composição e de novo para tirar. O × de um aprimoramento também o tira."
+- placeholder="Search for an augment…"
++ placeholder="Buscar um aprimoramento…"
+- id="picker-close">Close<
++ id="picker-close">Fechar<
+- ${mine.length} augment${mine.length === 1 ? "" : "s"}
++ ${mine.length} aprimoramento${mine.length === 1 ? "" : "s"}
+- Click an augment below to put it on this comp.
++ Clique em um aprimoramento abaixo para pôr nesta composição.
+- No augment passes the search and the buttons.
++ Nenhum aprimoramento passa na busca e nos botões.
+- ${count} comp${count === 1 ? "" : "s"}
++ ${count} ${count === 1 ? "composição" : "composições"}
+- No augment passes the filters.
++ Nenhum aprimoramento passa nos filtros.
+- "This snapshot lists no augments."
++ "Estes dados não listam aprimoramentos."
+- "Click to open the comp."
++ "Clique para abrir a composição."
+- Take the augment off this comp
++ Tirar o aprimoramento desta composição
+- placeholder="add to a comp"
++ placeholder="pôr em uma composição"
+- "Type a comp's name and press Enter to put this augment on it."
++ "Digite o nome de uma composição e aperte Enter para pôr este aprimoramento nela."
+- ${on.length ? "" : "On no comp. "}This page cannot save: open it from its server to add augments to comps.
++ ${on.length ? "" : "Em nenhuma composição. "}Esta página não consegue salvar: abra pelo servidor dela para pôr aprimoramentos nas composições.
+- Put the augment on this comp
++ Pôr o aprimoramento nesta composição
+- "tier not stated"
++ "tier não informado"
+- `offered at ${
++ `oferecido em ${
+- "What it does"
++ "O que faz"
+- "The data has no text for this augment."
++ "Os dados não têm o texto deste aprimoramento."
+- section("Comps", `
++ section("Composições", `
+- "The comps you recommend this augment for.\nNo match records augments, so the page derives none: the list is yours."
++ "As composições para as quais você recomenda este aprimoramento.\nAs partidas não registram aprimoramentos, então a página não calcula nenhuma: a lista é sua."
+- "Trait comps"
++ "Composições da característica"
+- "Comps that field a trait the data ties this augment to, the most played first."
++ "Composições com uma característica ligada a este aprimoramento nos dados, da mais usada para a menos usada."
+
+# ── Explorer ──
+- `the server answered ${reply.status}`
++ `o servidor respondeu ${reply.status}`
+- /^(?:(\d)\s*(?:\*|★|-?\s*stars?)\s+(.+)|(.+?)\s+(\d)\s*(?:\*|★|-?\s*stars?))$/
++ /^(?:(\d)\s*(?:\*|★|-?\s*(?:estrelas?|stars?))\s+(.+)|(.+?)\s+(\d)\s*(?:\*|★|-?\s*(?:estrelas?|stars?)))$/
+- /^(?:level|lvl)\s*(\d+)$/
++ /^(?:nivel|nv\.?|level|lvl)\s*(\d+)$/
+- ["play", "Play", (
++ ["play", "Uso", (
+- ["avg", "Avg", (
++ ["avg", "Média", (
+- ["adj", "Adj", (
++ ["adj", "Ajust.", (
+- ["delta", "Delta", (
++ ["delta", "Dif.", (
+- ["win", "Win", (
++ ["win", "Vitória", (
+- `On ${row[0].toLocaleString()} of these ${total[0].toLocaleString()} boards.`, "Click to add it to the filters."
++ `Em ${row[0].toLocaleString()} destes ${total[0].toLocaleString()} tabuleiros.`, "Clique para adicionar aos filtros."
+- "The average placement less that of all these boards."
++ "A colocação média menos a de todos estes tabuleiros."
+- Nothing is on ${Math.ceil(floor)} of these boards.
++ Nada aparece em ${Math.ceil(floor)} destes tabuleiros.
+- "Type a filter in the box and press Enter. A filter is one of:\na unit: sivir\nan item: infinity edge\na trait, with a count if you want one: elderwood, 4 elderwood\na level: level 8\na unit at a star level: 3 star sivir\na unit that holds an item: sivir: infinity edge\nEvery filter has to pass. A click on a row adds it as a filter, and a click on a column sorts by it."
++ "Digite um filtro na caixa e aperte Enter. Um filtro pode ser:\numa unidade: sivir\num item: gume do infinito\numa característica, com a quantidade se quiser: colosso, 4 colosso\num nível: nível 8\numa unidade com estrelas: 3 estrelas sivir\numa unidade com um item: sivir: gume do infinito\nTodos os filtros precisam passar. Clicar em uma linha a adiciona como filtro, e clicar em uma coluna ordena por ela."
+- ${MAXIMIZE} Explorer <span
++ ${MAXIMIZE} Explorador <span
+- "This page was built without its boards."
++ "Esta página foi montada sem os tabuleiros."
+- "The boards did not load. A page opened from a file cannot load them: the explorer needs the page's server."
++ "Os tabuleiros não carregaram. Uma página aberta como arquivo não consegue carregá-los: o explorador precisa do servidor da página."
+- Loading the boards…
++ Carregando os tabuleiros…
+- "On: only the items that unit holds. Off: the items any unit on the board holds."
++ "Ligado: só os itens que essa unidade usa. Desligado: os itens de qualquer unidade do tabuleiro."
+- Items on ${esc(unitOf(one[0]).name)} only
++ Só itens em ${esc(unitOf(one[0]).name)}
+- ${esc(unitOf(one[0]).name)} by stars
++ ${esc(unitOf(one[0]).name)} por estrelas
+- `${stars} star ${unitOf(one[0]).name}`
++ `${stars} ${stars === 1 ? "estrela" : "estrelas"} ${unitOf(one[0]).name}`
+- exploreTable("Traits", 
++ exploreTable("Características", 
+- <p class="big">${all[0].toLocaleString()} boards</p>
++ <p class="big">${all[0].toLocaleString()} tabuleiros</p>
+- of ${boards.length.toLocaleString()} in ${esc(s.label)}: 
++ de ${boards.length.toLocaleString()} em ${esc(s.label)}: 
+- <dt>Average placement</dt>
++ <dt>Colocação média</dt>
+- <dt>Win</dt>
++ <dt>Vitória</dt>
+- <p class="big">No board</p><p class="note">No board of ${boards.length.toLocaleString()} passes every filter.</p>
++ <p class="big">Nenhum tabuleiro</p><p class="note">Nenhum dos ${boards.length.toLocaleString()} tabuleiros passa em todos os filtros.</p>
+- exploreTable("Units", 
++ exploreTable("Unidades", 
+- `Items on ${esc(unitOf(holder).name)}` : "Items"
++ `Itens em ${esc(unitOf(holder).name)}` : "Itens"
+- Remove a filter to see boards.
++ Remova um filtro para ver tabuleiros.
+
+# ── Filters ──
+- `${unit.cost} cost`, `cost ${unit.cost}`
++ `${unit.cost} custo`, `custo ${unit.cost}`, `custo: ${unit.cost}`
+- data-tip="Remove this filter"
++ data-tip="Remover este filtro"
+- { items: "unit, cost or trait", explorer: "unit, item, trait, level 8, 3 star unit, or unit: item", augments: "name, text, trait or tier" }[state.view] || "unit, trait, item, augment or level"
++ { items: "unidade, custo ou característica", explorer: "unidade, item, característica, nível 8, 3 estrelas unidade ou unidade: item", augments: "nome, texto, característica ou tier" }[state.view] || "unidade, característica, item, aprimoramento ou nível"
+- "add a filter"
++ "adicionar filtro"
+
+# ── Items ──
+- "Click to light up its row and column."
++ "Clique para destacar a linha e a coluna dele."
+- Recipes <span
++ Receitas <span
+- "Each item at the crossing of the two components that make it.\nAn item a strong comp builds is outlined, and one none builds is dimmed. Click an item to list the units that hold it, and a component to see what it goes into."
++ "Cada item fica no cruzamento dos dois componentes que o formam.\nUm item que uma composição forte usa tem contorno, e um que nenhuma usa fica apagado. Clique em um item para listar as unidades que o usam, e em um componente para ver o que ele forma."
+- "The number on an item is how many strong comps build it."
++ "O número em um item é quantas composições fortes o usam."
+- Numbers on the items
++ Números nos itens
+- No board holds both items.
++ Nenhum tabuleiro tem os dois itens.
+- aria-label="Show comps for ${
++ aria-label="Mostrar composições com ${
+- "Click to list the comps that field it."
++ "Clique para listar as composições que usam a unidade."
+- `${row[0].toLocaleString()} of the ${holding.toLocaleString()} boards that hold both items.`
++ `${row[0].toLocaleString()} dos ${holding.toLocaleString()} tabuleiros que têm os dois itens.`
+- "The average placement less that of all the boards with both items."
++ "A colocação média menos a de todos os tabuleiros com os dois itens."
+- ${holding.toLocaleString()} boards hold both · ${overall.toFixed(2)} avg
++ ${holding.toLocaleString()} tabuleiros têm os dois · média ${overall.toFixed(2)}
+- No pair of holders is on ${Math.ceil(floor)} of them${phrases.length ? " and passes the filters" : ""}.
++ Nenhum par de usuários está em ${Math.ceil(floor)} deles${phrases.length ? " e passa nos filtros" : ""}.
+- <th>Holders</th>${head}<th>Boards</th>
++ <th>Usuários</th>${head}<th>Tabuleiros</th>
+- `Average placement ${held.avg.toFixed(2)} over ${held.boards.toLocaleString()} boards where it ${(group.also || []).includes(id) ? "builds this group's way" : "holds items"}.`
++ `Colocação média ${held.avg.toFixed(2)} em ${held.boards.toLocaleString()} tabuleiros em que ${(group.also || []).includes(id) ? "usa os itens deste grupo" : "tem itens"}.`
+- `Carries ${nameOf(comp)}.`
++ `Carregador de ${nameOf(comp)}.`
+- `Holds ${named(item)} on ${pct(share)} of its itemised boards, and places ${avg.toFixed(2)} there: ${Math.abs(apart).toFixed(2)} ${apart < 0 ? "better" : "worse"} than its ${held.avg.toFixed(2)} over all of them.`
++ `Usa ${named(item)} em ${pct(share)} dos tabuleiros em que tem itens, com média ${avg.toFixed(2)}: ${Math.abs(apart).toFixed(2)} ${apart < 0 ? "melhor" : "pior"} que a média ${held.avg.toFixed(2)} em todos eles.`
+- ${avg.toFixed(2)} on ${pct(share)}
++ ${avg.toFixed(2)} em ${pct(share)}
+- ${held.avg.toFixed(2)} avg over ${held.boards.toLocaleString()}${comp ? ` · carries ${esc(nameOf(comp))}` : ""}
++ média ${held.avg.toFixed(2)} em ${held.boards.toLocaleString()}${comp ? ` · carregador de ${esc(nameOf(comp))}` : ""}
+- "Click to list the comps that build it."
++ "Clique para listar as composições que usam o item."
+- "Units of another group that build this way on a fifth of their itemised boards or more.", "Each is counted here over those boards only."
++ "Unidades de outro grupo que usam estes itens em um quinto ou mais dos tabuleiros em que têm itens.", "Aqui cada uma é contada só nesses tabuleiros."
+- )}>also</span>
++ )}>também</span>
+- "Units in one group build alike on real boards, so they can hold each other's items.\nA group lists the items its units hold most, then its units, the best placed first.\nClick one or two items in the grid or the table to list only the units that hold them, each with how often and how it places.\nA unit after \"also\" belongs to another group and builds this group's way on a fifth of its boards or more: Akali builds for attack damage or for ability power."
++ "As unidades de um grupo usam itens parecidos em tabuleiros reais, então uma pode segurar os itens da outra.\nUm grupo lista os itens que as unidades dele mais usam e depois as unidades, da melhor colocada para a pior.\nClique em um ou dois itens na grade ou na tabela para listar só as unidades que os usam, com a frequência e a colocação.\nUma unidade depois de \"também\" é de outro grupo e usa os itens deste em um quinto ou mais dos tabuleiros dela: Akali pode ser montada com Dano de Ataque ou com Poder de Habilidade."
+- "List every unit again.")}>Clear<
++ "Listar todas as unidades de novo.")}>Limpar<
+- ${MAXIMIZE} Item groups <span
++ ${MAXIMIZE} Grupos de itens <span
+- "No unit in an item group holds a picked item that often."
++ "Nenhuma unidade de um grupo usa um dos itens escolhidos com essa frequência."
+- "No unit in an item group passes the filters."
++ "Nenhuma unidade de um grupo passa nos filtros."
+- "No unit has enough itemised boards to group."
++ "Nenhuma unidade tem tabuleiros com itens suficientes para formar um grupo."
+- [null, "All"]
++ [null, "Todos"]
+- "Craftable"
++ "Fabricável"
+- "Uncraftable"
++ "Não fabricável"
+- ["artifact", "Artifact"]
++ ["artifact", "Artefato"]
+- ["emblem", "Emblem"]
++ ["emblem", "Emblema"]
+- ["radiant", "Radiant"]
++ ["radiant", "Radiante"]
+- ["other", "Other"]
++ ["other", "Outros"]
+- ["Avg", "avg", (
++ ["Média", "avg", (
+- ["Adj", "adj", (
++ ["Ajust.", "adj", (
+- ["Win", "win", (
++ ["Vitória", "win", (
+- ["Play", "play", (
++ ["Uso", "play", (
+- placeholder="search items"
++ placeholder="buscar itens"
+- `On ${stat.boards.toLocaleString()} boards. Click to list the units that hold it.`
++ `Em ${stat.boards.toLocaleString()} tabuleiros. Clique para listar as unidades que o usam.`
+- "The units that hold the item on the largest share of their itemised boards.")}>Holders<
++ "As unidades que usam o item na maior parte dos tabuleiros em que têm itens.")}>Usuários<
+- Item stats <span
++ Estatísticas de itens <span
+- "How the boards that hold an item place. A board holds an artifact or a radiant item because it was ahead or was offered one, so their figures say less about the item."
++ "A colocação dos tabuleiros que têm cada item. Um tabuleiro tem um artefato ou um item radiante porque estava na frente ou porque recebeu a oferta, então esses números dizem menos sobre o item."
+- No item of this kind is on 50 boards.
++ Nenhum item deste tipo está em 50 tabuleiros.
+- No item of this kind matches the search.
++ Nenhum item deste tipo corresponde à busca.
+
+# ── Meta ──
+- The live patch has too few boards for a meta read.
++ O patch atual ainda tem poucos tabuleiros para uma leitura do meta.
+- <th>Comp</th><th>Core</th><th>Avg</th><th>Top 4</th><th>Play</th>
++ <th>Composição</th><th>Núcleo</th><th>Média</th><th>Top 4</th><th>Uso</th>
+- <th>Play Δ</th><th>Avg Δ</th>
++ <th>Uso Δ</th><th>Média Δ</th>
+- "No comp has a trend: these matches span too little time to compare." : "No comp's play rate moved beyond noise."
++ "Nenhuma composição tem tendência: estas partidas cobrem pouco tempo para comparar." : "Nenhuma taxa de uso mudou além da variação normal."
+- `Against ${esc(meta.baseline.label)}.`
++ `Em comparação com: ${esc(meta.baseline.label)}.`
+- `The last ${span} of the patch against the ${span} before, because the set has no earlier patch with enough boards.`
++ `O período mais recente do patch (${span}) comparado com o anterior, porque o conjunto não tem um patch passado com tabuleiros suficientes.`
+- "The set has no earlier patch with enough boards, and the patch's matches span too little time for a trend."
++ "O conjunto não tem um patch anterior com tabuleiros suficientes, e as partidas deste patch cobrem pouco tempo para uma tendência."
+- Strongest comps <span
++ Composições mais fortes <span
+- "The comps of tier S and A, the best average placement first."
++ "As composições de tier S e A, da melhor colocação média para a pior."
+- No comp places at tier A or better.
++ Nenhuma composição está no tier A ou acima.
+- Meta read · Patch
++ Leitura do meta · Patch
+- <p class="stats">${s.boards.toLocaleString()} boards${s.newest_match ? ` · newest match ${hoursAgo(s.newest_match)}` : ""}
++ <p class="stats">${s.boards.toLocaleString()} tabuleiros${s.newest_match ? ` · última partida ${hoursAgo(s.newest_match)}` : ""}
+- >Riot's patch notes<
++ >Notas da atualização da Riot<
+- "Rising comps"
++ "Composições em alta"
+- "The comps whose play rate rose most, among those whose change is beyond noise.\nPlay Δ is points of play rate, Avg Δ the change in average placement: a negative one places better."
++ "As composições cuja taxa de uso mais subiu, entre as que mudaram além da variação normal.\nUso Δ são pontos de taxa de uso, e Média Δ é a mudança na colocação média: negativa é melhor."
+- "Falling comps"
++ "Composições em queda"
+- "The comps whose play rate fell most, among those whose change is beyond noise."
++ "As composições cuja taxa de uso mais caiu, entre as que mudaram além da variação normal."
+- "New comps"
++ "Composições novas"
+- `Comps the clustering finds on this patch and did not find on ${meta.baseline.label}.`
++ `Composições que aparecem neste patch e não apareciam em: ${meta.baseline.label}.`
+
+# ── The comp list ──
+- `newest match ${hoursAgo(s.newest_match)}` : "no matches"
++ `última partida ${hoursAgo(s.newest_match)}` : "nenhuma partida"
+- `${capitalised(tier.split(" ")[0])} ${tier.split(" ")[1] || ""} on ${platform.toUpperCase()}`
++ `${{ DIAMOND: "Diamante", EMERALD: "Esmeralda", PLATINUM: "Platina", GOLD: "Ouro", SILVER: "Prata", BRONZE: "Bronze", IRON: "Ferro" }[tier.split(" ")[0].toUpperCase()] || tier.split(" ")[0]} ${tier.split(" ")[1] || ""} em ${platform.toUpperCase()}`
+- ` · ranks down to ${ranks.join(", ")}`
++ ` · ranques a partir de ${ranks.join(", ")}`
+- `${s.boards.toLocaleString()} boards · ${pct(s.unclassified)} unclassified · ${age}${floor}`
++ `${s.boards.toLocaleString()} tabuleiros · ${pct(s.unclassified)} sem classificação · ${age}${floor}`
+- "The latest crawl found too few players in Master and above, so it read lower ranks too."
++ "A última coleta achou poucos jogadores no Mestre ou acima, então leu ranques mais baixos também."
+- `The points of play rate a comp gained in the last ${windowText(s.recent_days)} of these matches, against the time before. An arrow marks a change beyond noise.`
++ `Os pontos de taxa de uso que a composição ganhou no período recente destas partidas (${windowText(s.recent_days)}), comparado com antes. Uma seta marca uma mudança além da variação normal.`
+- `Show low play rate comps${low
++ `Mostrar composições pouco usadas${low
+- title="${isExpanded(comp) ? "Hide" : "List"} its subcomps"
++ title="${isExpanded(comp) ? "Esconder" : "Listar"} as variações dela"
+- `${Math.max(0, Math.round(hours))}h ago` : `${Math.round(hours / 24)}d ago`
++ `há ${Math.max(0, Math.round(hours))} h` : `há ${Math.round(hours / 24)} dias`
+- ["Comp", "name", "c-name"]
++ ["Composição", "name", "c-name"]
+- ["Level", "level", "c-level"]
++ ["Nível", "level", "c-level"]
+- ["Core", null, "c-core"]
++ ["Núcleo", null, "c-core"]
+- ["Avg", "avg", "c-avg num"]
++ ["Média", "avg", "c-avg num"]
+- ["Adj", "adj", "c-adj num"]
++ ["Ajust.", "adj", "c-adj num"]
+- ["Win", "win", "c-win num"]
++ ["Vit.", "win", "c-win num"]
+- ["Play", "play", "c-play num"]
++ ["Uso", "play", "c-play num"]
+- ["Trend", "trend", "c-trend num"]
++ ["Tend.", "trend", "c-trend num"]
+- No comp matches.
++ Nenhuma composição corresponde.
+
+# ── A comp's page ──
+- data-tip="Every board has it; they average ${withIt.toFixed(2)}">always built<
++ data-tip="Todos os tabuleiros têm; a média deles é ${withIt.toFixed(2)}">sempre usado<
+- data-tip="Average placement ${withIt.toFixed(2)} with it, ${withoutIt.toFixed(2)} without">avg <span
++ data-tip="Colocação média ${withIt.toFixed(2)} com ele, ${withoutIt.toFixed(2)} sem">média <span
+- "Drag a unit to another hex to place it; the page keeps your places for this comp."
++ "Arraste uma unidade para outra casa para posicioná-la; a página guarda as suas posições para esta composição."
+- "Your own places for these units. A unit you have not placed stands in the row of its attack range."
++ "As suas posições para estas unidades. Uma unidade que você não posicionou fica na fileira do alcance dela."
+- "The core and the picked flex units, each in the row of its attack range."
++ "O núcleo e as unidades flex escolhidas, cada uma na fileira do alcance dela."
+- "Forget your places for this comp and show the derived ones."
++ "Esquecer as suas posições para esta composição e mostrar as calculadas."
+- >Derived positions<
++ >Posições calculadas<
+- "The front row is at the top."
++ "A linha de frente fica em cima."
+- "your positions" : "derived positions"
++ "suas posições" : "posições calculadas"
+- `not saved: ${error.message}`
++ `não salvo: ${error.message}`
+- `${stage}: ${advice}`
++ `${stage.replace("Stage", "Estágio")}: ${advice}`
+- `Take ${guide.priority.join(", then ")} augments.`
++ `Prioridade dos aprimoramentos: ${guide.priority.join(", depois ")}.`
+- `Take ${comp.take.map((id) => (snap().items[id] || { name: id }).name).join(", ")} first.`
++ `Pegue primeiro: ${comp.take.map((id) => (snap().items[id] || { name: id }).name).join(", ")}.`
+- `Until ${unitOf(carry).name} arrives, ${names(holders)} can hold its items.`
++ `Até conseguir ${unitOf(carry).name}, os itens podem ficar com ${names(holders)}.`
+- `Roll at level ${comp.roll_level} for 3-star ${names(comp.three_stars)}.`
++ `Atualize a loja no nível ${comp.roll_level} até ter 3 estrelas em ${names(comp.three_stars)}.`
+- `Level to ${comp.roll_level} before rolling.`
++ `Suba até o nível ${comp.roll_level} antes de atualizar a loja.`
+- `Boards end at ${ends.map(([level, share]) => `level ${level} (${pct(share)})`).join(" or ")}.`
++ `Os tabuleiros terminam no ${ends.map(([level, share]) => `nível ${level} (${pct(share)})`).join(" ou ")}.`
+- "Enter keeps the change. Escape leaves the line as it was."
++ "Enter guarda a mudança. Escape deixa a linha como estava."
+- "Reword this line"
++ "Reescrever esta linha"
+- "Remove this line"
++ "Remover esta linha"
+- placeholder="Add a note"
++ placeholder="Adicionar uma nota"
+- "Enter adds the note to the top of the list."
++ "Enter põe a nota no topo da lista."
+- "Bring back the derived lines you removed or reworded. Your own lines stay."
++ "Traz de volta as linhas calculadas que você removeu ou reescreveu. As suas linhas ficam."
+- >Restore the derived lines<
++ >Restaurar as linhas calculadas<
+- data-tip="${pair.avg_together.toFixed(2)} together, ${pair.avg_apart.toFixed(2)} apart">needs ${
++ data-tip="${pair.avg_together.toFixed(2)} juntos, ${pair.avg_apart.toFixed(2)} separados">precisa de ${
+- "every build has it" : `${note.avg_without.toFixed(2)} without`
++ "todos os conjuntos de itens dela têm" : `${note.avg_without.toFixed(2)} sem`
+- `In ${pct(note.share)} of its builds. Average placement ${note.avg_with.toFixed(2)} with it, ${without}.`
++ `Em ${pct(note.share)} dos conjuntos de itens dela. Colocação média ${note.avg_with.toFixed(2)} com ele, ${without}.`
+- <b>critical</b>
++ <b>essencial</b>
+- <div class="role">${esc(role)}</div>
++ <div class="role">${esc({ carry: "carregador", "2nd carry": "2º carregador", tank: "tanque" }[role] || role)}</div>
+- <span class="note">builds</span>${build.map(buildItem).join("") || "varies"}
++ <span class="note">itens</span>${build.map(buildItem).join("") || "variam"}
+- data-tip="Cheaper units that can hold its items, cheapest first">holders<
++ data-tip="Unidades mais baratas que podem usar os itens dela, da mais barata para a mais cara">usuários<
+- data-tip="Carries of other comps that build the same items. Click one to open its comp.">pivots<
++ data-tip="Carregadores de outras composições que usam os mesmos itens. Clique em um para abrir a composição dele.">pivôs<
+- `Carries ${nameOf(target)}: average placement ${target.avg_placement.toFixed(2)}, played ${pct(target.share)}`
++ `Carregador de ${nameOf(target)}: colocação média ${target.avg_placement.toFixed(2)}, uso ${pct(target.share)}`
+- `On ${pct(p.share)} of boards. Those boards place ${p.avg_placement.toFixed(2)} on average.`
++ `Em ${pct(p.share)} dos tabuleiros. A colocação média deles é ${p.avg_placement.toFixed(2)}.`
+- data-tip="Played until the costlier one is found"
++ data-tip="Usada até achar a mais cara"
+- data-tip="One is played in the other's place">or<
++ data-tip="Uma é usada no lugar da outra">ou<
+- `the first ${TEAM_PLACES} of ${team.length} units` : `${team.length} units`
++ `as primeiras ${TEAM_PLACES} de ${team.length} unidades` : `${team.length} unidades`
+- `On ${pct(s.share)} of boards at this level, ${pct(s.share_below)} a level below.`
++ `Em ${pct(s.share)} dos tabuleiros neste nível e em ${pct(s.share_below)} um nível abaixo.`
+- data-tip="${pct(up.share)} of boards, avg ${up.avg_placement.toFixed(2)}">Level ${up.level}<
++ data-tip="${pct(up.share)} dos tabuleiros, média ${up.avg_placement.toFixed(2)}">Nível ${up.level}<
+- >goes out<
++ >sai<
+- >same units<
++ >mesmas unidades<
+- `${t.units} on a usual board${t.tiers > 1 ? `, tier ${t.tier} of ${t.tiers}` : ""}`
++ `${t.units} em um tabuleiro comum${t.tiers > 1 ? `, faixa ${t.tier} de ${t.tiers}` : ""}`
+- `On ${pct(swap.share_with)} of boards with it, ${pct(swap.share_without)} without.`
++ `Em ${pct(swap.share_with)} dos tabuleiros com ele e em ${pct(swap.share_without)} dos sem.`
+- `On ${pct(special.share)} of the comp's boards.`
++ `Em ${pct(special.share)} dos tabuleiros da composição.`
+- ["Item", "On", "With", "In", "Out"]
++ ["Item", "Em", "Com", "Entra", "Sai"]
+- `${teamNote}: the core and the picked flex units`
++ `${teamNote}: o núcleo e as unidades flex escolhidas`
+- >Copy team code<
++ >Copiar código da equipe<
+- "Copy team code"
++ "Copiar código da equipe"
+- "Copied"
++ "Copiado"
+- "Put this board on the planner: the core and the picked flex units, where they stand here.", "It replaces the planner's working board."
++ "Põe este tabuleiro no planejador: o núcleo e as unidades flex escolhidas, nas posições daqui.", "Substitui o tabuleiro que está no planejador."
+- >Open in planner<
++ >Abrir no planejador<
+- </b> · avg <b>
++ </b> · média <b>
+- "Its average placement among boards that ended at the same levels.")}>(level-adjusted <b>
++ "A colocação média dela entre tabuleiros que terminaram nos mesmos níveis.")}>(ajustada por nível <b>
+- · win <b>${pct(comp.win_rate)}</b> · play <b>
++ · vitória <b>${pct(comp.win_rate)}</b> · uso <b>
+- ${comp.boards.toLocaleString()} boards${comp.trend ? ` · <span>last ${windowText(snap().recent_days)} 
++ ${comp.boards.toLocaleString()} tabuleiros${comp.trend ? ` · <span>recente (${windowText(snap().recent_days)}) 
+- section("Core", 
++ section("Núcleo", 
+- section("Traits", 
++ section("Características", 
+- no regular flex units
++ nenhuma unidade flex regular
+- `Units the comp's boards add to its core, with the share of boards that hold each and how those boards place. Click one to put it in the team code, or to take it out.${
++ `Unidades que os tabuleiros da composição somam ao núcleo, com a parte dos tabuleiros que tem cada uma e a colocação deles. Clique em uma para pôr ou tirar do código da equipe.${
+- "\nUnits in one outline take one slot: a board rarely holds both. An arrow points to the costlier unit, which the cheaper one is played until."
++ "\nUnidades no mesmo contorno ocupam uma vaga só: um tabuleiro raramente tem as duas. A seta aponta para a mais cara, e a mais barata é usada até ela chegar."
+- "Level up", `
++ "Subir de nível", `
+- no level above the usual one has enough boards
++ nenhum nível acima do comum tem tabuleiros suficientes
+- "The units that come in at each level above the comp's usual one. A unit comes in when its share of boards rises 15 points from the level below, and goes out when it falls 15.\nHover a level or a unit for its figures. A higher level places better partly because only a winning player reaches it."
++ "As unidades que entram em cada nível acima do comum da composição. Uma unidade entra quando a presença dela sobe 15 pontos em relação ao nível abaixo, e sai quando cai 15.\nPasse o mouse em um nível ou unidade para ver os números. Um nível mais alto tem colocação melhor em parte porque só quem está ganhando chega nele."
+- section("Key units", 
++ section("Unidades-chave", 
+- no unit holds items regularly
++ nenhuma unidade usa itens com regularidade
+- "The carry, the 2nd carry and the tank, each with its commonest items and the share of its builds that hold each.\nCritical: in 70% of the unit's builds, or in 40% and builds without it place 0.4 worse.\nNeeds: the item places 0.5 better beside that one than apart.\nHolders: cheaper units that can hold its items, cheapest first.\nCorrelations, from builds of one size."
++ "O carregador, o 2º carregador e o tanque, cada um com os itens mais comuns e a frequência de cada item.\nEssencial: está em 70% dos conjuntos de itens da unidade, ou em 40% quando ficar sem ele piora a colocação em 0,4.\nPrecisa de: o item fica 0,5 melhor junto com aquele do que separado.\nUsuários: unidades mais baratas que podem usar os itens, da mais barata para a mais cara.\nSão correlações, entre conjuntos com o mesmo número de itens."
+- <span class="note">Priority</span>
++ <span class="note">Prioridade</span>
+- the components it uses least go into
++ os componentes que ela menos usa formam
+- "Priority: the components to take first.\nThe table lists the items the comp's boards hold most, the unit that holds each, and the share of boards.\navg: how boards with the item place against boards without it. Negative is better. A correlation, not an effect.\nThe last rows list the two components the comp uses least and the items built with them."
++ "Prioridade: os componentes para pegar primeiro.\nA tabela lista os itens que os tabuleiros da composição mais têm, a unidade que usa cada um e a parte dos tabuleiros.\nmédia: a colocação dos tabuleiros com o item em relação aos sem ele. Negativo é melhor. É uma correlação, não um efeito.\nAs últimas linhas listam os dois componentes que a composição menos usa e os itens feitos com eles."
+-         "Items",
++         "Itens",
+- "Emblems, artifacts"
++ "Emblemas, artefatos"
+- "An emblem or artifact on 3% of the comp's boards or more.\navg: how boards with it place against the comp's other boards. Negative is better. A correlation, not an effect.\nItem: the emblem or artifact, and how its boards place.\nOn: the unit that holds it most, and the share of those boards where it does.\nWith: items that unit also holds.\nIn, Out: units those boards play more or less often, by 15 points.\nHover a figure or a unit for its shares."
++ "Um emblema ou artefato em 3% ou mais dos tabuleiros da composição.\nmédia: a colocação dos tabuleiros com ele em relação aos outros da composição. Negativo é melhor. É uma correlação, não um efeito.\nItem: o emblema ou artefato, e a colocação dos tabuleiros dele.\nEm: a unidade que mais o usa, e em que parte desses tabuleiros.\nCom: itens que essa unidade também usa.\nEntra, Sai: unidades que esses tabuleiros usam mais ou menos, por 15 pontos.\nPasse o mouse em um número ou unidade para ver as porcentagens."
+- section("Augments", 
++ section("Aprimoramentos", 
+- section("Positioning", 
++ section("Posicionamento", 
+- section("Early boards", 
++ section("Tabuleiros iniciais", 
+- section("Saved boards", 
++ section("Tabuleiros salvos", 
+- "Boards saved from the planner for this comp.\nClick one to open it in the planner."
++ "Tabuleiros salvos no planejador para esta composição.\nClique em um para abrir no planejador."
+- section("Notes", 
++ section("Notas", 
+- "The first lines are the advice of TFT Academy's guide for the comp, where it has one: its tips, a line for each stage, and the kinds of augment to take first.\nThe lines after them are derived from the comp's boards: its item priority, its carry's item group, what it three-stars and the levels its boards end at.\nWhen the page can save, type a line and press Enter to add it, and use a line's buttons to reword or remove it. A derived line you leave alone keeps following the data."
++ "As primeiras linhas são as dicas do guia do TFT Academy para a composição, quando existe, no inglês original: as dicas gerais, uma linha por estágio e os tipos de aprimoramento para pegar primeiro.\nAs linhas seguintes são calculadas a partir dos tabuleiros: a prioridade de itens, o grupo de itens do carregador, o que vai a 3 estrelas e os níveis em que os tabuleiros terminam.\nQuando a página pode salvar, digite uma linha e aperte Enter para adicionar, e use os botões de uma linha para reescrever ou remover. Uma linha calculada que você não mexe continua seguindo os dados."
+- "Click to rename this comp."
++ "Clique para renomear esta composição."
+- "Enter keeps the name. Escape leaves it as it was. Empty goes back to the derived name."
++ "Enter guarda o nome. Escape deixa como estava. Vazio volta para o nome calculado."
+- aria-label="Toggle full-width details"
++ aria-label="Alternar detalhes em largura total"
+- Give the comp page the whole window
++ Dar a janela inteira à página da composição
+- Bring the list back
++ Trazer a lista de volta
+
+# ── Hover cards. The stats are the names the game's Portuguese text uses. ──
+- ["Attack Damage", "ad"]
++ ["Dano de Ataque", "ad"]
+- ["Ability Power", "ap"]
++ ["Poder de Habilidade", "ap"]
+- ["Attack Speed", "as"]
++ ["Velocidade de Ataque", "as"]
+- ["Magic Resistance", "mr"]
++ ["Resistência Mágica", "mr"]
+- ["Magic Resist", "mr"]
++ ["Resist. Mágica", "mr"]
+- ["Armor", "armor"]
++ ["Armadura", "armor"]
+- ["Health", "health"]
++ ["Vida", "health"]
+- ["Mana Regen", "mana"]
++ ["Regeneração de Mana", "mana"]
+- ["Crit Chance", "crit"]
++ ["Chance de Crítico", "crit"]
+- ["Critical Strike Chance", "crit"]
++ ["Chance de Acerto Crítico", "crit"]
+- ["Crit Damage", "crit"]
++ ["Dano de Acerto Crítico", "crit"]
+- ["Durability", "armor"]
++ ["Durabilidade", "armor"]
+- ["Omnivamp", "health"]
++ ["Vampirismo Universal", "health"]
+- "Recommended holders"
++ "Usuários recomendados"
+- "Click to open the comp in the planner with this item selected."
++ "Clique para abrir a composição no planejador com este item selecionado."
+- made("span", "", `${unit.cost} cost`)
++ made("span", "", `Custo ${unit.cost}`)
+- `at ${augment.stages
++ `em ${augment.stages
+
+# ── Early boards and saved boards. A saved board keeps its stage in English, so both pages read it. ──
+- const STAGES = [
++ const stageName = (stage) => (stage || "").replace("Stage", "Estágio").replace("Late", "Fim de jogo"); const STAGES = [
+- state.saveName.trim() || "Board"
++ state.saveName.trim() || "Tabuleiro"
+- "Click to open it in the planner."
++ "Clique para abrir no planejador."
+- ` · ${esc(board.stage)}`
++ ` · ${esc(stageName(board.stage))}`
+- "Ways through the early levels, derived: no match records a board before the one a player ends on.\nA row is one way, and each level is the level before it with units added. The front row's units come first.\nA ringed unit holds items: one holds the carry's items and one the tank's, each a cheaper unit of the same item group, until the level buys the carry or the tank.\nA line takes the unit that shares the most traits with the units of its own row, and each row keeps at least 30% of a level's units.\nThe derivation does not measure how strong a board is.\nClick a level to open it in the planner. Save it there under its stage and it shows here as yours. Delete the saved board and it goes."
++ "Caminhos calculados para os primeiros níveis: nenhuma partida registra um tabuleiro antes do final.\nUma linha é um caminho, e cada nível é o anterior com mais unidades. As unidades da linha de frente vêm primeiro.\nUma unidade com anel usa itens: uma fica com os itens do carregador e outra com os do tanque, cada uma mais barata e do mesmo grupo de itens, até o nível permitir comprar o carregador ou o tanque.\nUm caminho escolhe a unidade que divide mais características com as da mesma fileira, e cada fileira fica com pelo menos 30% das unidades do nível.\nO cálculo não mede a força do tabuleiro.\nClique em um nível para abrir no planejador. Salve lá com o estágio dele e ele aparece aqui como seu. Apague o tabuleiro salvo e ele some."
+- board.name === `Level ${level}`
++ [`Level ${level}`, `Nível ${level}`].includes(board.name)
+- `Holds ${unitOf(holds[id]).name}'s items.`
++ `Fica com os itens de ${unitOf(holds[id]).name}.`
+- <b>Level ${level}</b> · ${stage}
++ <b>Nível ${level}</b> · ${stageName(stage)}
+- "Click to open it in the planner, where you can change it and save it for this comp."
++ "Clique para abrir no planejador, onde você pode mudar e salvar para esta composição."
+- <span class="note">yours</span>
++ <span class="note">seu</span>
+- "Your board. Click to open it in the planner."
++ "O seu tabuleiro. Clique para abrir no planejador."
+- saveName: `Level ${level}`
++ saveName: `Nível ${level}`
+
+# ── Openers ──
+- aria-label="Open ${esc(units.map((id) => unitOf(id).name).join(", "))} in Planner"
++ aria-label="Abrir ${esc(units.map((id) => unitOf(id).name).join(", "))} no planejador"
+- ${heldInOpener(opener)}/${picked} of your picks
++ ${heldInOpener(opener)}/${picked} das suas escolhas
+- <b>Saved</b>
++ <b>Salva</b>
+- ${esc(opener.saved.board.stage)}
++ ${esc(stageName(opener.saved.board.stage))}
+- <b>${openerUnits(opener).length} units</b>
++ <b>${openerUnits(opener).length} unidades</b>
+- Estimated opener · ${opener.routes.length} comp${opener.routes.length === 1 ? "" : "s"}
++ Abertura estimada · ${opener.routes.length} ${opener.routes.length === 1 ? "composição" : "composições"}
+- <b>Level ${level}</b> · ${EARLY_STAGES[0][0]}
++ <b>Nível ${level}</b> · ${stageName(EARLY_STAGES[0][0])}
+- <b>Level ${level}</b> · ${EARLY_STAGES[1][0]}
++ <b>Nível ${level}</b> · ${stageName(EARLY_STAGES[1][0])}
+- Final avg. placement: ${
++ Colocação média final: ${
+- opener units in core or flex
++ unidades da abertura no núcleo ou flex
+- `On ${unitOf(pick.holder).name}, ${pct(pick.share)} of the comp's boards.`
++ `Em ${unitOf(pick.holder).name}, ${pct(pick.share)} dos tabuleiros da composição.`
+- ${open ? "▾" : "▸"} ${EARLY_STAGES[1][0]}
++ ${open ? "▾" : "▸"} ${stageName(EARLY_STAGES[1][0])}
+- No listed comp shares its units.
++ Nenhuma composição listada tem unidades dela.
+- "When you pick units, the count beside each opener shows how many of your picks are on the level 5 board or your saved board. Openers with the most matches come first.\nThe fraction under each comp counts opener units that appear anywhere in the final comp's core or flex options. They may not all play together. Comps are sorted by this count, then strength.\nAverage placement comes from final boards. Stage 2 and Stage 3 routes are estimates because matches only record the final board.\nEach listed comp contributes its likeliest early line. Level 5 boards that differ by at most two units share an opener. Saved Stage 2 and 3 boards also appear here.\nSelect Stage 3 to see levels 6 and 7. Select a level to open it in Planner."
++ "Quando você escolhe unidades, a contagem ao lado de cada abertura mostra quantas delas estão no tabuleiro de nível 5 ou no seu tabuleiro salvo. As aberturas com mais unidades suas vêm primeiro.\nA fração embaixo de cada composição conta as unidades da abertura que aparecem no núcleo ou nas opções flex da composição final. Elas podem não jogar todas juntas. As composições são ordenadas por essa contagem e depois pela força.\nA colocação média vem dos tabuleiros finais. Os caminhos do Estágio 2 e do Estágio 3 são estimativas, porque as partidas só registram o tabuleiro final.\nCada composição listada entra com o começo mais provável dela. Tabuleiros de nível 5 com até duas unidades de diferença dividem uma abertura. Tabuleiros salvos dos Estágios 2 e 3 também aparecem aqui.\nSelecione Estágio 3 para ver os níveis 6 e 7. Selecione um nível para abrir no planejador."
+- <span class="note">Units you hold</span>
++ <span class="note">Unidades que você tem</span>
+- ${picks.length ? "" : "disabled"}>Clear<
++ ${picks.length ? "" : "disabled"}>Limpar<
+- <span class="note">${cost} cost</span>
++ <span class="note">Custo ${cost}</span>
+- "Click to drop it." : "Click to list the openers that hold it."
++ "Clique para desmarcar." : "Clique para listar as aberturas com ela."
+- "Openers with your units"
++ "Aberturas com as suas unidades"
+- No opener includes any of your picks. Clear your picks or choose another unit.
++ Nenhuma abertura tem as unidades que você escolheu. Limpe as escolhas ou escolha outra unidade.
+- new Map([["Saved", []]])
++ new Map([["Salvas", []]])
+- opener.saved ? "Saved" : top ? traitName(top.trait) : "No active trait"
++ opener.saved ? "Salvas" : top ? traitName(top.trait) : "Sem característica ativa"
+- `${label} openers`
++ `Aberturas: ${label}`
+- <h1>Openers</h1>
++ <h1>Aberturas</h1>
+- ${openers.length} openers from ${snap().comps.filter(isListed).length} comps${picks.length ? ` · holding ${
++ ${openers.length} aberturas de ${snap().comps.filter(isListed).length} composições${picks.length ? ` · você tem ${
+
+# ── Planner ──
+- context.on === 1 ? "this unit" : `these ${context.on} units`
++ context.on === 1 ? "esta unidade" : `estas ${context.on} unidades`
+- `On ${pct(count / context.boards)} of the ${context.boards.toLocaleString()} boards that hold ${theseUnits(context)}.`, `Those boards place ${(placed / count).toFixed(2)}; all the boards that hold ${theseUnits(context)} place ${context.avg.toFixed(2)}.`
++ `Em ${pct(count / context.boards)} dos ${context.boards.toLocaleString()} tabuleiros que têm ${theseUnits(context)}.`, `A média desses tabuleiros é ${(placed / count).toFixed(2)}; a de todos os que têm ${theseUnits(context)} é ${context.avg.toFixed(2)}.`
+- `this board holds ${shared.length} of its ${comp.core.length} core units`
++ `este tabuleiro tem ${shared.length} das ${comp.core.length} unidades do núcleo dela`
+- `${unitOf(held[0]).name} holds items for its carry`
++ `${unitOf(held[0]).name} pode usar os itens do carregador dela`
+- `it builds ${built.map(itemName).join(" and ")}`
++ `ela usa ${built.map(itemName).join(" e ")}`
+- `In the core of ${nameOf(comp)}: ${why.join(", ")}.`
++ `No núcleo de ${nameOf(comp)}: ${why.join(", ")}.`
+- `On ${pct(flexed.share)} of ${nameOf(comp)} boards.`
++ `Em ${pct(flexed.share)} dos tabuleiros de ${nameOf(comp)}.`
+- `Holds ${itemName(item)} on ${pct(held.items[item][0])} of its itemised boards, placing ${held.items[item][1].toFixed(2)}.`
++ `Usa ${itemName(item)} em ${pct(held.items[item][0])} dos tabuleiros em que tem itens, com média ${held.items[item][1].toFixed(2)}.`
+- `Takes ${traitName(trait)} to ${next}.`
++ `Leva ${traitName(trait)} a ${next}.`
+- `makes ${coreWith(comp, rest.add)} of ${comp.core.length} core`
++ `completa ${coreWith(comp, rest.add)} de ${comp.core.length} do núcleo`
+- `${rest.boards.toLocaleString()} of the ${context.boards.toLocaleString()} boards that hold ${theseUnits(context)} add exactly these: ${pct(rest.boards / context.boards)} of them, placing ${(rest.placed / rest.boards).toFixed(2)}.`
++ `${rest.boards.toLocaleString()} dos ${context.boards.toLocaleString()} tabuleiros que têm ${theseUnits(context)} somam exatamente estas: ${pct(rest.boards / context.boards)} deles, com média ${(rest.placed / rest.boards).toFixed(2)}.`
+- `${shared.length} of ${comp.core.length} core`
++ `${shared.length} de ${comp.core.length} do núcleo`
+- `${unitOf(held[0]).name} holds for ${unitOf(comp.carries[0]).name}`
++ `${unitOf(held[0]).name} usa os itens de ${unitOf(comp.carries[0]).name}`
+- `uses ${built.length}/${items.length} selected item${items.length === 1 ? "" : "s"}`
++ `usa ${built.length}/${items.length} ${items.length === 1 ? "item selecionado" : "itens selecionados"}`
+- `The rest of the core of ${nameOf(comp)}.`
++ `O resto do núcleo de ${nameOf(comp)}.`
+- note: "a whole board", why: `The core of ${nameOf(comp)} with the units on ${pct(sub.share)} of its boards, which place ${sub.avg_placement.toFixed(2)}.`
++ note: "um tabuleiro inteiro", why: `O núcleo de ${nameOf(comp)} com as unidades de ${pct(sub.share)} dos tabuleiros dela, que têm média ${sub.avg_placement.toFixed(2)}.`
+- ["Main carry", "Carry", "Main tank", "Holds items"]
++ ["Carregador principal", "Carregador", "Tanque principal", "Usa itens"]
+- (comp.carries[0] === id ? "Main carry" : key.role === "tank" ? "Main tank" : "Carry") : comp.items.some((pick) => pick.holder === id) ? "Holds items" : null
++ (comp.carries[0] === id ? "Carregador principal" : key.role === "tank" ? "Tanque principal" : "Carregador") : comp.items.some((pick) => pick.holder === id) ? "Usa itens" : null
+- `Early holder for ${unitOf(comp.carries[0]).name}`
++ `Usa no começo os itens de ${unitOf(comp.carries[0]).name}`
+- ["cost", "Cost"]
++ ["cost", "Custo"]
+- ["origin", "Origin"]
++ ["origin", "Origem"]
+- ["trait", "Trait"]
++ ["trait", "Característica"]
+- { origin: "No origin", trait: "No trait" }
++ { origin: "Sem origem", trait: "Sem característica" }
+- add(unitOf(id).cost, `${unitOf(id).cost} cost`, id)
++ add(unitOf(id).cost, `Custo ${unitOf(id).cost}`, id)
+- <span class="note">Group by</span>
++ <span class="note">Agrupar por</span>
+- "Click to take it off the board." : "Click to put it on the board."
++ "Clique para tirar do tabuleiro." : "Clique para pôr no tabuleiro."
+- `Add ${missing.length} missing core unit${missing.length === 1 ? "" : "s"}`
++ `Adicionar ${missing.length} ${missing.length === 1 ? "unidade que falta" : "unidades que faltam"} do núcleo`
+- aria-label="${label} for ${name}"
++ aria-label="${label} de ${name}"
+- "Not enough free spaces."
++ "Não há casas livres suficientes."
+- aria-label="View ${name}" ${tipOf(role, "View the comp without changing your board.")}
++ aria-label="Ver ${name}" ${tipOf(role, "Ver a composição sem mudar o seu tabuleiro.")}
+- "Pick units or items to find a comp."
++ "Escolha unidades ou itens para achar uma composição."
+- "No close match yet. Try another unit or item."
++ "Nada parecido ainda. Tente outra unidade ou item."
+- ${shared.length}/${comp.core.length} core on board
++ ${shared.length}/${comp.core.length} do núcleo no tabuleiro
+- No selected items match
++ Nenhum item selecionado combina
+- +${built.length - 2} more items
++ +${built.length - 2} itens
+- aria-label="Remove ${esc(unit.name)}, row ${row + 1}, column ${column + 1}" aria-description="Use arrow keys to move this unit."
++ aria-label="Remover ${esc(unit.name)}, fileira ${row + 1}, coluna ${column + 1}" aria-description="Use as setas para mover esta unidade."
+- "Drag or use arrow keys to move. Select to remove."
++ "Arraste ou use as setas para mover. Selecione para remover."
+- "On the board. Click to take it off." : "Click to add it."
++ "No tabuleiro. Clique para tirar." : "Clique para adicionar."
+- aria-label="Add ${
++ aria-label="Adicionar ${
+- `Holds ${itemName(item)} on ${pct(held)} of its itemised boards, placing ${avg.toFixed(2)}.`
++ `Usa ${itemName(item)} em ${pct(held)} dos tabuleiros em que tem itens, com média ${avg.toFixed(2)}.`
+- "Click to add them all."
++ "Clique para adicionar todas."
+- "Click to add it."
++ "Clique para adicionar."
+- >core on the board<
++ >núcleo no tabuleiro<
+- `${itemName(item)}: on ${pct(share)} of its itemised boards, placing ${avg.toFixed(2)} there.`
++ `${itemName(item)}: em ${pct(share)} dos tabuleiros em que tem itens, com média ${avg.toFixed(2)}.`
+- no usual items
++ sem itens comuns
+- `${count} reaches ${breakpoints[reached - 1]}` : `${count} of the ${breakpoints[0] || "?"} it needs`, next ? `${next - count} more for ${next}` : ""
++ `${count} alcança ${breakpoints[reached - 1]}` : `${count} de ${breakpoints[0] || "?"} necessárias`, next ? `mais ${next - count} para ${next}` : ""
+- "Click to unselect it." : "Click to select it: an item you have or expect."
++ "Clique para desmarcar." : "Clique para selecionar: um item que você tem ou espera ter."
+- ["Carry", offeredItems()
++ ["Carregador", offeredItems()
+- ["Tank", offeredItems()
++ ["Tanque", offeredItems()
+- [kept.stage, comp ? nameOf(comp) : "no comp", `${Object.keys(kept.units).length} units`]
++ [stageName(kept.stage), comp ? nameOf(comp) : "sem composição", `${Object.keys(kept.units).length} unidades`]
+- "Click to put it on the board."
++ "Clique para pôr no tabuleiro."
+- "Delete this saved board."
++ "Apagar este tabuleiro salvo."
+- placeholder="name"
++ placeholder="nome"
+- ${stage || "any stage"}
++ ${stageName(stage) || "qualquer estágio"}
+- >no comp</option>
++ >sem composição</option>
+- "Keep this board under the name and stage. A board of the same name, stage and comp is replaced.")}>Save<
++ "Guarda este tabuleiro com o nome e o estágio. Um tabuleiro com o mesmo nome, estágio e composição é substituído.")}>Salvar<
+- No saved board yet.
++ Nenhum tabuleiro salvo ainda.
+- `the first ${TEAM_PLACES} of ${units.length} units` : `${units.length} units`
++ `as primeiras ${TEAM_PLACES} de ${units.length} unidades` : `${units.length} unidades`
+- <h1>Planner</h1>
++ <h1>Planejador</h1>
+- >Undo addition<
++ >Desfazer adição<
+- aria-label="Clear units, items and emblems"
++ aria-label="Limpar unidades, itens e emblemas"
+- "Remove all units, items and emblems.")}>Clear<
++ "Remove todas as unidades, itens e emblemas.")}>Limpar<
+- `The board holds ${boardComp.core.filter((id) => units.includes(id)).length} of the ${boardComp.core.length} core units of ${nameOf(boardComp)}.`, "Click to open its page.")}>Open ${
++ `O tabuleiro tem ${boardComp.core.filter((id) => units.includes(id)).length} das ${boardComp.core.length} unidades do núcleo de ${nameOf(boardComp)}.`, "Clique para abrir a página dela.")}>Abrir ${
+- ${units.length} unit${units.length === 1 ? "" : "s"} on the board. Select a unit to add or remove it. Drag or use arrow keys on the board to move it.
++ ${units.length} unidade${units.length === 1 ? "" : "s"} no tabuleiro. Selecione uma unidade para adicionar ou remover. Arraste ou use as setas no tabuleiro para mover.
+- <b>Closest comp</b>
++ <b>Composição mais próxima</b>
+- section("Board", 
++ section("Tabuleiro", 
+- no unit on the board
++ nenhuma unidade no tabuleiro
+- section("Items", 
++ section("Itens", 
+- "Items you have or expect, on no unit in particular, each kind with its most held first.\nTank: the recipe has a defensive component and no offensive one. Carry: every other item.\nA selected item brings forward the comps that build it and the units that hold it."
++ "Itens que você tem ou espera ter, sem unidade definida, cada tipo do mais usado para o menos usado.\nTanque: a receita tem um componente defensivo e nenhum ofensivo. Carregador: todos os outros itens.\nUm item selecionado põe na frente as composições e as unidades que o usam."
+- section("Emblems", 
++ section("Emblemas", 
+- This set's data names no emblem.
++ Os dados deste conjunto não têm emblemas.
+- section("On the board", 
++ section("No tabuleiro", 
+- "Each unit on the board, with the items it holds most on real boards and the comps it carries, tanks or holds items for.\nSelect a name to view the comp. Use + to add its missing core units."
++ "Cada unidade do tabuleiro, com os itens que ela mais usa em tabuleiros reais e as composições em que é carregador, tanque ou usa itens.\nSelecione um nome para ver a composição. Use + para adicionar as unidades do núcleo que faltam."
+- section("Suggested groups", 
++ section("Grupos sugeridos", 
+- No comp is close to this board.
++ Nenhuma composição está próxima deste tabuleiro.
+- "Units worth adding together, each row with the comp it makes.\nThe first rows are sets the real boards that hold every unit here add, exactly; the hover card gives the share and the placement. A comp is named beside one when the board and the set hold three quarters of its core.\nThe other rows are the comps this board is close to, each with the core units still missing, and for the two closest a whole board. A comp is close when the board holds two of its core units or one of its key units, when a unit on the board is an early holder for its carry, or when it builds a selected item.\nSelect the portraits to add the group. Select a name to view the comp or + to add its missing core units."
++ "Unidades que vale adicionar juntas, cada linha com a composição que ela forma.\nAs primeiras linhas são grupos que os tabuleiros reais com todas as unidades daqui somam, exatamente; o cartão mostra a frequência e a colocação. Uma composição aparece ao lado quando o tabuleiro e o grupo têm três quartos do núcleo dela.\nAs outras linhas são as composições próximas deste tabuleiro, cada uma com as unidades do núcleo que faltam e, para as duas mais próximas, um tabuleiro inteiro. Uma composição é próxima quando o tabuleiro tem duas unidades do núcleo ou uma unidade-chave dela, quando uma unidade daqui pode usar no começo os itens do carregador, ou quando ela usa um item selecionado.\nSelecione os retratos para adicionar o grupo. Selecione um nome para ver a composição ou + para adicionar as unidades do núcleo que faltam."
+- section("Suggested units", 
++ section("Unidades sugeridas", 
+- "The boards that hold these units add no unit often enough to name." : "Put a unit on the board or select an item."
++ "Os tabuleiros com estas unidades não somam nenhuma outra com frequência suficiente." : "Ponha uma unidade no tabuleiro ou selecione um item."
+- "Units worth adding next.\nA unit with a share under it is one the real boards that hold every unit here add, on a twentieth of them or more. When those boards add two units or fewer, only such units are listed.\nA unit with no share is listed because a comp this board is close to has it in its core or plays it often, because it holds a selected item, or because it takes a trait on the board to its next breakpoint.\nA selected item is drawn under each unit that holds it on real boards.\nClick one to add it."
++ "Unidades que vale adicionar em seguida.\nUma unidade com porcentagem embaixo é uma que os tabuleiros reais com todas as unidades daqui somam, em um vigésimo deles ou mais. Quando esses tabuleiros somam duas unidades ou menos, só elas são listadas.\nUma unidade sem porcentagem aparece porque uma composição próxima a tem no núcleo ou a usa bastante, porque ela usa um item selecionado, ou porque leva uma característica do tabuleiro à próxima faixa.\nUm item selecionado é desenhado embaixo de cada unidade que o usa em tabuleiros reais.\nClique em uma para adicionar."
+- "Boards kept by the server, each with a name and a stage.\nA board attached to a comp also shows on that comp's page."
++ "Tabuleiros guardados pelo servidor, cada um com um nome e um estágio.\nUm tabuleiro ligado a uma composição também aparece na página dela."
+
+# ── The filter box's suggestions, and a page with no data ──
+- <span class="note">${entry.kind}</span>
++ <span class="note">${{ unit: "unidade", trait: "característica", item: "item", augment: "aprimoramento" }[entry.kind]}</span>
+- No snapshot yet. A snapshot needs 1,000 boards of the live patch, and a new store gets them within its first crawl.
++ Ainda não há dados. A página precisa de 1.000 tabuleiros do patch atual, e uma base nova os consegue na primeira coleta.
+
+# ── Numbers and searches ──
+# A search finds "gume do infinito" typed without its accents. A category the reader names keeps them.
+- text.trim().toLowerCase().replace(/,/g, " ")
++ text.trim().toLocaleLowerCase().replace(/,/g, " ")
+- categoryName(category).toLowerCase() === wanted
++ categoryName(category).toLocaleLowerCase() === wanted
+- .toLowerCase()
++ .normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase()
+- .toLocaleString()
++ .toLocaleString("pt-BR")
+- .toFixed(1)
++ .toFixed(1).replace(".", ",")
+- .toFixed(2)
++ .toFixed(2).replace(".", ",")
+- "0.00"
++ "0,00"
+- .toFixed(digits)
++ .toFixed(digits).replace(".", ",")

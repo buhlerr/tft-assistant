@@ -124,6 +124,7 @@ def web(tmp_path, monkeypatch):
     )
     (tmp_path / "web" / "style.css").write_text("body {}")
     (tmp_path / "web" / "app.js").write_text("draw(1);")
+    (tmp_path / "web" / "pt.txt").write_text("- draw\n+ desenha\n")
     monkeypatch.setattr(build, "WEB_DIR", tmp_path / "web")
     return tmp_path / "web"
 

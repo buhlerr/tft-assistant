@@ -38,7 +38,7 @@ from typing import Any
 import httpx
 
 from tft_assistant import build
-from tft_assistant.build import render_page, snapshots_of, web_stamp
+from tft_assistant.build import PAGES, render_page, snapshots_of, web_stamp
 from tft_assistant.edits import Edits
 from tft_assistant.explorer import EXPLORER_DIR
 from tft_assistant.icons import ICON_DIR
@@ -153,10 +153,11 @@ class _DevHandler(_Handler):
             if self.path == "/api/dev/style":
                 status, kind = HTTPStatus.OK, "text/css; charset=utf-8"
                 body = (build.WEB_DIR / "style.css").read_bytes()
-            elif self.path.split("?")[0] in ("/", "/index.html"):
-                fetched = httpx.get(f"{self._source}/index.html", timeout=60).raise_for_status()
+            elif (asked := self.path.split("?")[0].removeprefix("/") or PAGES["en"]) in PAGES.values():
+                language = next(language for language, file in PAGES.items() if file == asked)
+                fetched = httpx.get(f"{self._source}/{asked}", timeout=60).raise_for_status()
                 status, kind = HTTPStatus.OK, "text/html; charset=utf-8"
-                page = render_page(snapshots_of(fetched.text))
+                page = render_page(snapshots_of(fetched.text), language)
                 end = page.rfind("</body>")
                 if end < 0:
                     end = len(page)
