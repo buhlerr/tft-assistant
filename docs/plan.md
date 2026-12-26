@@ -80,8 +80,8 @@ team planner file stop at `TFTSet18`. Data Dragon 16.23.1 has Set 19, and the se
   under the same id. The others are mostly Set 19 emblems, whose trait comes from their name.
 - **A unit's range and role are the newest Community Dragon set's** for a unit of the same
   name. A unit new to the game has neither and stands in the back row.
-- **No team code.** The team planner lists no Set 19, so the planner offers every unit with a
-  trait and the page hides "Copy team code".
+- **Team codes come from the set file.** Community Dragon's team planner file lists no Set 19,
+  so the set file's `[team_planner]` table gives each unit's number (*Team codes*).
 - **Encounters are named, not described.** `tft-encounters.json` lists 25, each with a name
   only, and a match payload names none of them.
 
@@ -532,6 +532,13 @@ numbers match Community Dragon's `tftchampions-teamplanner.json`, which holds ea
 number. The planner lists one unit where the roster has a variant per origin, named
 `Unit (Origin)`, so a variant takes the number of the unit it is a variant of. A code carries
 units only: no positions, stars or items.
+
+For a set that file lacks, the set file's `[team_planner]` table holds the numbers. Set 19's were
+read on 2026-12-25 from 76 codes that OP.GG and tft.build publish beside their comps' units: a
+unit's number is one that every code of its comps holds. Those codes left ten units in five
+pairs and named five units not at all, and the table of
+[prokjs/tft-tool-set-19](https://github.com/prokjs/tft-tool-set-19) settled them. A set with no
+number from either source hides the button.
 
 The picks are kept in the page's memory and are gone on a reload. Saved picks arrive with the
 saved boards of slice 5.
