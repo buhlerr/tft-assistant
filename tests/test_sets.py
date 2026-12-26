@@ -1,3 +1,4 @@
+from dataclasses import replace
 from datetime import UTC, datetime
 
 import pytest
@@ -104,3 +105,19 @@ def test_the_set_file_names_the_origins_and_the_roster_marks_them_and_no_class(p
     assert {"DA_KDA19", "DA_TrueDamage19"} <= GameSet.load(19, published=lambda number: ()).origins
     assert [name for name, trait in marked.traits.items() if trait.origin] == ["T_A"]
     assert marked.units == planted_static.units
+
+
+def test_the_set_file_numbers_the_units_the_team_planner_file_lacks_and_no_other(planted_static):
+    numbered = {**planted_static.units, "X1": replace(planted_static.units["X1"], planner_code=7)}
+    game_set = replace(SET, team_planner={"X1": 1001, "X2": 1002, "Gone": 1003})
+
+    units = game_set.number_units(replace(planted_static, units=numbered)).units
+
+    assert {name: unit.planner_code for name, unit in units.items() if unit.planner_code} == {"X1": 7, "X2": 1002}
+
+
+def test_no_two_units_of_a_set_file_share_a_team_planner_number():
+    numbers = GameSet.load(19, published=lambda number: ()).team_planner
+
+    assert numbers
+    assert len(set(numbers.values())) == len(numbers)

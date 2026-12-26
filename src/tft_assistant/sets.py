@@ -8,8 +8,8 @@ published patch notes add each patch after its first entry (`patch_notes`).
 from __future__ import annotations
 
 import tomllib
-from collections.abc import Callable, Sequence
-from dataclasses import dataclass, replace
+from collections.abc import Callable, Mapping, Sequence
+from dataclasses import dataclass, field, replace
 from datetime import datetime, timedelta
 from pathlib import Path
 
@@ -47,6 +47,8 @@ class GameSet:
     """Where the roster comes from: "community-dragon", or "data-dragon" for a set it lacks."""
     origins: frozenset[str] = frozenset()
     """The traits that are origins. No source marks one, so the set file names them."""
+    team_planner: Mapping[str, int] = field(default_factory=dict)
+    """The team planner's number of each unit, for a set Community Dragon's planner file lacks."""
 
     @classmethod
     def load(
@@ -76,6 +78,7 @@ class GameSet:
             tuple(facts.get("artifact_prefixes", ())),
             facts.get("source", "community-dragon"),
             frozenset(facts.get("origins", ())),
+            facts.get("team_planner", {}),
         )
 
     def roster(self, store: Store) -> StaticData:
@@ -105,11 +108,18 @@ class GameSet:
                 planner_codes(self.static_data),
                 self.artifact_prefixes,
             )
-        return self.mark_origins(static)
+        return self.number_units(self.mark_origins(static))
 
     def mark_origins(self, static: StaticData) -> StaticData:
         """`static` with each trait the set file names as an origin marked as one."""
         return replace(static, traits={name: replace(trait, origin=name in self.origins) for name, trait in static.traits.items()})
+
+    def number_units(self, static: StaticData) -> StaticData:
+        """`static` with the set file's team planner number on each unit the source gives none."""
+        units = {
+            name: unit if unit.planner_code else replace(unit, planner_code=self.team_planner.get(name)) for name, unit in static.units.items()
+        }
+        return replace(static, units=units)
 
     def window(self, patch: str) -> tuple[datetime, datetime | None]:
         """When a patch was live: from its start to the next patch's start, or open-ended."""
