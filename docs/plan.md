@@ -878,6 +878,25 @@ list stays the reader's. The crawler therefore calls one more host, `tftacademy.
 `robots.txt` allows the tier list. The guides are TFT Academy's work, which is one more
 reason the page stays private.
 
+### The Portuguese page
+
+The build writes the page twice: `index.html` in English and `pt.html` in Brazilian Portuguese,
+beside the same icons and board files. `index.html` sends a browser to `pt.html` when its reader
+last chose Portuguese, or has chosen neither and the browser's language is Portuguese. The link at
+the top right switches and is remembered.
+
+- **The game's names are Riot's own.** Data Dragon and Community Dragon publish each unit, trait,
+  item and augment in `pt_BR` under the id the English data uses. `portuguese.py` translates a
+  finished snapshot by id, so the analysis never reads a translated name and both pages hold the
+  same comps, ids and figures. When the download fails, the page keeps the English game names.
+- **The page's own words are in `web/pt.txt`,** pairs of a text of `index.html` or `app.js` and its
+  Portuguese, which the build swaps in. The source stays as upstream writes it, so a sync has no
+  conflict over a translated line. The words follow the game's Portuguese client.
+- **What stays in English.** TFT Academy's advice is its author's text. "Reroll" and "Fast 9" are
+  what players say, and the client has no name for them.
+- **Searches ignore accents** on the Portuguese page. A saved board keeps its stage in English, so
+  either page reads it.
+
 ### Comp names
 
 A comp is named `<main trait> <main carry>`. The main trait is the comp's largest vertical, a

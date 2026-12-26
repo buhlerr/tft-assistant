@@ -11,11 +11,13 @@ from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
+import httpx
+
 from tft_assistant.boards import boards
 from tft_assistant.build import build_site
 from tft_assistant.comp_ids import CompIds
 from tft_assistant.crawl import MIN_PLAYERS, crawl
-from tft_assistant import academy, explorer
+from tft_assistant import academy, explorer, portuguese
 from tft_assistant.edits import Edits
 from tft_assistant.icons import mirror
 from tft_assistant.meta import meta_read
@@ -174,6 +176,13 @@ def build_page(store: Store, set_number: int, out: Path) -> None:
         snapshot["meta"] = meta_read(snapshot, previous, live)
     explorer.prune(out, [snapshot["explorer"] for snapshot in snapshots])
     print(mirror(snapshots, out))
+    try:
+        words = portuguese.roster(game_set)
+        theirs = [portuguese.translated(snapshot, words) for snapshot in snapshots]
+    except httpx.HTTPError as failure:
+        print(f"the Portuguese page keeps the English game names: {failure}")
+        theirs = snapshots
+    print(f"wrote {build_site(theirs, out, 'pt')}")
     print(f"wrote {build_site(snapshots, out)}")
 
 

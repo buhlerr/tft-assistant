@@ -30,6 +30,9 @@ uv run tft serve --site site           # serve the page on port 8080, and keep t
 uv run pytest
 ```
 
+The build also writes `pt.html`, the page in Brazilian Portuguese with the game's own Portuguese
+names. The link at the top right switches between the two.
+
 ## Work on the page
 
 `tft dev` shows an edit to the page's files within a second, with no build, no release and no
