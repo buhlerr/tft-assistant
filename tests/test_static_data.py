@@ -42,3 +42,27 @@ def test_a_download_that_fails_with_nothing_cached_raises(cache, monkeypatch):
 
     with pytest.raises(httpx.ConnectError):
         static_data.daily("https://static.test/versions.json", "versions.json")
+
+
+def test_daily_uses_conditional_headers_and_handles_304(cache, monkeypatch):
+    seen_headers = []
+
+    def fake_get(url, *, headers=None, **_):
+        seen_headers.append(dict(headers or {}))
+        if len(seen_headers) == 1:
+            return httpx.Response(
+                200,
+                content=b'["19.2"]',
+                headers={"ETag": '"v1"', "Last-Modified": "Tue, 15 Dec 2026 21:35:06 GMT"},
+                request=httpx.Request("GET", url),
+            )
+        return httpx.Response(304, request=httpx.Request("GET", url))
+
+    monkeypatch.setattr(static_data.httpx, "get", fake_get)
+
+    assert static_data.daily("https://static.test/versions.json", "versions.json") == ["19.2"]
+    cached = cache / "versions.json"
+    os.utime(cached, (0, 0))
+    assert static_data.daily("https://static.test/versions.json", "versions.json") == ["19.2"]
+    assert seen_headers[1] == {"If-None-Match": '"v1"', "If-Modified-Since": "Tue, 15 Dec 2026 21:35:06 GMT"}
+    assert cached.stat().st_mtime > 0

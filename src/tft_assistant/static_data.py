@@ -8,6 +8,7 @@ payload directly.
 from __future__ import annotations
 
 import json
+import os
 import re
 import time
 from collections.abc import Iterable, Mapping, Sequence
@@ -135,14 +136,30 @@ def _icon_url(path: str | None) -> str | None:
 def daily(url: str, cache_name: str) -> Any:
     """A JSON file, downloaded at most once a day.
 
-    A download that fails returns the copy already cached, however old, and the next call tries
-    again: a host that is down for an hour must not stop a build that has what it needs. With no
-    copy cached, the failure raises.
+    Sends `If-None-Match` / `If-Modified-Since` when a cached copy ages out, so an unchanged
+    upstream file answers 304 without transferring megabytes again. A download that fails returns
+    the copy already cached, however old, and the next call tries again: a host that is down for
+    an hour must not stop a build that has what it needs. With no copy cached, the failure raises.
     """
     cached = CACHE_DIR / cache_name
+    meta_path = cached.with_suffix(cached.suffix + ".meta.json")
     if not cached.exists() or time.time() - cached.stat().st_mtime > _MAX_AGE_SECONDS:
+        headers: dict[str, str] = {}
+        if cached.exists() and meta_path.exists():
+            try:
+                meta = json.loads(meta_path.read_text())
+            except ValueError:
+                meta = {}
+            if meta.get("etag"):
+                headers["If-None-Match"] = meta["etag"]
+            if meta.get("last_modified"):
+                headers["If-Modified-Since"] = meta["last_modified"]
         try:
-            response = httpx.get(url, timeout=120.0, follow_redirects=True).raise_for_status()
+            response = httpx.get(url, timeout=120.0, follow_redirects=True, headers=headers)
+            if response.status_code == 304 and cached.exists():
+                os.utime(cached, None)
+                return json.loads(cached.read_bytes())
+            response.raise_for_status()
             parsed = json.loads(response.content)
         except (httpx.HTTPError, ValueError) as failure:
             if not cached.exists():
@@ -151,6 +168,13 @@ def daily(url: str, cache_name: str) -> Any:
             return json.loads(cached.read_bytes())
         CACHE_DIR.mkdir(parents=True, exist_ok=True)
         cached.write_bytes(response.content)
+        meta = {}
+        if etag := response.headers.get("etag"):
+            meta["etag"] = etag
+        if last_modified := response.headers.get("last-modified"):
+            meta["last_modified"] = last_modified
+        if meta:
+            meta_path.write_text(json.dumps(meta))
         return parsed
     return json.loads(cached.read_bytes())
 
