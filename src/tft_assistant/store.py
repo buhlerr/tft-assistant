@@ -12,6 +12,7 @@ import sqlite3
 import threading
 import zlib
 from collections.abc import Iterable, Iterator
+from contextlib import closing
 from dataclasses import dataclass, replace
 from datetime import UTC, datetime
 from pathlib import Path
@@ -73,6 +74,7 @@ class Holding:
 
 class Store:
     def __init__(self, path: Path | str = DEFAULT_PATH) -> None:
+        self._path = path
         if path != ":memory:":
             Path(path).parent.mkdir(parents=True, exist_ok=True)
         self._db = sqlite3.connect(path, check_same_thread=False)
@@ -130,10 +132,25 @@ class Store:
 
     def matches(self, selection: Selection) -> Iterator[dict[str, Any]]:
         where, values = selection._where()
+        sql = f"SELECT payload FROM matches WHERE {where} ORDER BY started_at"
+        if self._path == ":memory:":
+            with self._lock:
+                rows = self._db.execute(sql, values).fetchall()
+            for (payload,) in rows:
+                yield json.loads(zlib.decompress(payload))
+            return
+        with closing(sqlite3.connect(self._path)) as reader:
+            cursor = reader.execute(sql, values)
+            while chunk := cursor.fetchmany(500):
+                for (payload,) in chunk:
+                    yield json.loads(zlib.decompress(payload))
+
+    def fingerprint(self) -> dict[str, Any]:
+        """A cheap summary of what the store holds, so a refresh can skip a build when nothing changed."""
         with self._lock:
-            rows = self._db.execute(f"SELECT payload FROM matches WHERE {where} ORDER BY started_at", values).fetchall()
-        for (payload,) in rows:
-            yield json.loads(zlib.decompress(payload))
+            count, newest = self._db.execute("SELECT COUNT(*), MAX(started_at) FROM matches").fetchone()
+            floors = dict(self._db.execute("SELECT platform, tier FROM ladder_floors ORDER BY platform"))
+        return {"matches": count, "newest": newest, "floors": floors}
 
     def capped(self, selection: Selection, limit: int) -> Selection:
         """A selection narrowed to its `limit` newest matches, or itself when it holds no more than that.

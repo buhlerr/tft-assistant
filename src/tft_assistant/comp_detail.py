@@ -320,50 +320,84 @@ def build_notes(members: Sequence[Board], unit: str, static: StaticData) -> tupl
     usual_size = Counter(len(held) for held, _ in itemised).most_common(1)[0][0]
     builds = [(held, placement) for held, placement in itemised if len(held) == usual_size]
 
-    def placements(*, having: Sequence[str] = (), lacking: Sequence[str] = ()) -> list[int]:
-        return [
-            placement
-            for held, placement in builds
-            if all(item in held for item in having) and not any(item in held for item in lacking)
-        ]
-
-    def compared(first: list[int], second: list[int]) -> bool:
-        return len(first) >= _NOTE_BUILDS and len(second) >= _NOTE_BUILDS
-
     counts = Counter(item for held, _ in builds for item in held)
     common = [item for item, count in counts.most_common() if count / len(builds) >= _NOTE_SHARE]
     shown = common[:_NOTE_ITEMS]
+
+    total_count = len(builds)
+    total_sum = 0
+    item_count: dict[str, int] = {}
+    item_sum: dict[str, int] = {}
+    pair_count: dict[tuple[str, str], int] = {}
+    pair_sum: dict[tuple[str, str], int] = {}
+    common_set = set(common)
+    shown_set = set(shown)
+    for held, placement in builds:
+        total_sum += placement
+        in_common = [item for item in held if item in common_set]
+        for item in in_common:
+            item_count[item] = item_count.get(item, 0) + 1
+            item_sum[item] = item_sum.get(item, 0) + placement
+        for item in in_common:
+            if item in shown_set:
+                for partner in in_common:
+                    if partner != item:
+                        key = (item, partner)
+                        pair_count[key] = pair_count.get(key, 0) + 1
+                        pair_sum[key] = pair_sum.get(key, 0) + placement
+
+    def compared(first: int, second: int) -> bool:
+        return first >= _NOTE_BUILDS and second >= _NOTE_BUILDS
+
     critical = set()
     for item in shown:
-        with_item, without_item = placements(having=[item]), placements(lacking=[item])
-        share = counts[item] / len(builds)
+        with_c = item_count.get(item, 0)
+        without_c = total_count - with_c
+        with_s = item_sum.get(item, 0)
+        without_s = total_sum - with_s
+        share = with_c / total_count
         worse_without = (
             share >= _CRITICAL_GAP_SHARE
-            and compared(with_item, without_item)
-            and _mean(without_item) - _mean(with_item) >= _CRITICAL_GAP
+            and compared(with_c, without_c)
+            and (without_s / without_c) - (with_s / with_c) >= _CRITICAL_GAP
         )
         if share >= _CRITICAL_SHARE or worse_without:
             critical.add(item)
     notes = []
     for item in shown:
-        with_item, without_item = placements(having=[item]), placements(lacking=[item])
+        with_c = item_count.get(item, 0)
+        without_c = total_count - with_c
+        with_s = item_sum.get(item, 0)
+        without_s = total_sum - with_s
         needs = []
         for partner in common:
-            together, apart = placements(having=[item, partner]), placements(having=[item], lacking=[partner])
-            alone, neither = placements(having=[partner], lacking=[item]), placements(lacking=[item, partner])
-            if partner == item or partner in critical or not compared(together, apart) or not compared(alone, neither):
+            if partner == item or partner in critical:
                 continue
-            gain = _mean(apart) - _mean(together)
-            partner_alone_helps = _mean(neither) - _mean(alone)
+            together_c = pair_count.get((item, partner), 0)
+            apart_c = with_c - together_c
+            partner_c = item_count.get(partner, 0)
+            alone_c = partner_c - together_c
+            neither_c = total_count - with_c - partner_c + together_c
+            if not compared(together_c, apart_c) or not compared(alone_c, neither_c):
+                continue
+            together_s = pair_sum.get((item, partner), 0)
+            apart_s = with_s - together_s
+            partner_s = item_sum.get(partner, 0)
+            alone_s = partner_s - together_s
+            neither_s = total_sum - with_s - partner_s + together_s
+            together_avg = together_s / together_c
+            apart_avg = apart_s / apart_c
+            gain = apart_avg - together_avg
+            partner_alone_helps = (neither_s / neither_c) - (alone_s / alone_c)
             if gain >= _PAIR_GAP and gain - partner_alone_helps >= _PAIR_EXTRA:
-                needs.append((gain, Pairing(partner, _mean(together), _mean(apart))))
+                needs.append((gain, Pairing(partner, together_avg, apart_avg)))
         needs.sort(key=lambda found: (-found[0], found[1].partner))
         notes.append(
             BuildItem(
                 item,
-                counts[item] / len(builds),
-                _mean(with_item),
-                _mean(without_item) if without_item else None,
+                with_c / total_count,
+                with_s / with_c,
+                (without_s / without_c) if without_c else None,
                 item in critical,
                 tuple(pairing for _, pairing in needs[:_PAIRINGS]),
             )

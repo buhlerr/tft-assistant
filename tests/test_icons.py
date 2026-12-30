@@ -52,3 +52,16 @@ def test_a_second_build_downloads_nothing_and_removes_the_icons_it_no_longer_nam
     assert sorted(downloads) == ["https://icons.test/a.png", "https://icons.test/b.png"]
     assert [path.name for path in (tmp_path / "site" / "icons").iterdir()] == [one["units"]["U0"]["icon"].split("/")[1]]
     assert not (tmp_path / "site" / dropped).exists()
+
+
+def test_a_missing_icon_is_not_retried_on_the_next_build(tmp_path):
+    attempts = []
+
+    def fetch(url):
+        attempts.append(url)
+        raise httpx.ConnectError("404")
+
+    mirror([snapshot_of("https://icons.test/gone.png")], tmp_path / "site", fetch=fetch, cache=tmp_path / "cache")
+    mirror([snapshot_of("https://icons.test/gone.png")], tmp_path / "site", fetch=fetch, cache=tmp_path / "cache")
+
+    assert attempts == ["https://icons.test/gone.png"]

@@ -81,21 +81,36 @@ class Observed:
     @classmethod
     def of(cls, matches: Iterable[Mapping[str, Any]]) -> Observed:
         seen = cls()
+        boards = seen.boards
+        beside = seen.beside
+        counted = seen.counted
+        together = seen.together
+        fewest_all = seen.fewest
+        styles_all = seen.styles
         for match in matches:
             for player in match["info"]["participants"]:
-                tally = [trait for trait in player["traits"] if trait["num_units"] >= 1]
-                for trait in tally:
-                    tier = trait["tier_current"]
+                tally = [
+                    (trait["name"], trait["num_units"], trait["tier_current"], trait["style"])
+                    for trait in player["traits"]
+                    if trait["num_units"] >= 1
+                ]
+                for name, num_units, tier, style in tally:
                     if tier >= 1:
-                        fewest = seen.fewest[trait["name"]]
-                        fewest[tier] = min(fewest.get(tier, trait["num_units"]), trait["num_units"])
-                        seen.styles[trait["name"]][tier][trait["style"]] += 1
+                        fewest = fewest_all[name]
+                        prev = fewest.get(tier)
+                        if prev is None or num_units < prev:
+                            fewest[tier] = num_units
+                        styles_all[name][tier][style] += 1
                 fielded = sorted({unit["character_id"] for unit in player["units"]})
                 for unit in fielded:
-                    seen.boards[unit] += 1
-                    seen.beside[unit].update(trait["name"] for trait in tally)
-                    seen.counted[unit].update({trait["name"]: trait["num_units"] for trait in tally})
-                    seen.together.update((unit, other) for other in fielded)
+                    boards[unit] += 1
+                    u_beside = beside[unit]
+                    u_counted = counted[unit]
+                    for name, num_units, _, _ in tally:
+                        u_beside[name] += 1
+                        u_counted[name] += num_units
+                    for other in fielded:
+                        together[(unit, other)] += 1
         return seen
 
     @cached_property

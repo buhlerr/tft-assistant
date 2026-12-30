@@ -20,6 +20,7 @@ from tft_assistant.static_data import CACHE_DIR
 
 ICON_DIR = "icons"
 _MAX_AGE_SECONDS = 7 * 24 * 3600
+_MISS_AGE_SECONDS = 24 * 3600
 _TABLES = ("units", "traits", "items", "augments")
 
 
@@ -32,17 +33,29 @@ def _fetch(url: str) -> bytes:
 def _cached(url: str, cache: Path, fetch: Callable[[str], bytes]) -> bytes | None:
     """The picture at `url`, downloaded at most once a week; None when there is no copy to use.
 
-    A download that fails falls back on the copy from an earlier week.
+    A download that fails falls back on the copy from an earlier week, or remembers the miss for
+    a day so a broken icon URL is not requested on every build.
     """
-    kept = cache / f"{hashlib.sha256(url.encode()).hexdigest()[:24]}.png"
-    if not kept.exists() or time.time() - kept.stat().st_mtime > _MAX_AGE_SECONDS:
-        try:
-            content = fetch(url)
-        except httpx.HTTPError:
-            return kept.read_bytes() if kept.exists() else None
+    stem = hashlib.sha256(url.encode()).hexdigest()[:24]
+    kept = cache / f"{stem}.png"
+    miss = cache / f"{stem}.miss"
+    now = time.time()
+    if kept.exists() and now - kept.stat().st_mtime <= _MAX_AGE_SECONDS:
+        return kept.read_bytes()
+    if not kept.exists() and miss.exists() and now - miss.stat().st_mtime <= _MISS_AGE_SECONDS:
+        return None
+    try:
+        content = fetch(url)
+    except httpx.HTTPError:
+        if kept.exists():
+            return kept.read_bytes()
         cache.mkdir(parents=True, exist_ok=True)
-        kept.write_bytes(content)
-    return kept.read_bytes()
+        miss.write_bytes(b"")
+        return None
+    cache.mkdir(parents=True, exist_ok=True)
+    kept.write_bytes(content)
+    miss.unlink(missing_ok=True)
+    return content
 
 
 def mirror(
@@ -61,8 +74,18 @@ def mirror(
     entries = [entry for snapshot in snapshots for table in _TABLES for entry in snapshot[table].values()]
     urls = sorted({entry["icon"] for entry in entries if (entry["icon"] or "").startswith("http")})
     cache = cache or CACHE_DIR / ICON_DIR
-    with ThreadPoolExecutor(max_workers=8) as pool:
-        pictures = dict(zip(urls, pool.map(lambda url: _cached(url, cache, fetch), urls), strict=True))
+    if fetch is _fetch:
+        with httpx.Client(timeout=30.0, follow_redirects=True) as client:
+            def pooled_fetch(url: str) -> bytes:
+                response = client.get(url)
+                response.raise_for_status()
+                return response.content
+
+            with ThreadPoolExecutor(max_workers=8) as pool:
+                pictures = dict(zip(urls, pool.map(lambda url: _cached(url, cache, pooled_fetch), urls), strict=True))
+    else:
+        with ThreadPoolExecutor(max_workers=8) as pool:
+            pictures = dict(zip(urls, pool.map(lambda url: _cached(url, cache, fetch), urls), strict=True))
 
     folder = site / ICON_DIR
     folder.mkdir(parents=True, exist_ok=True)

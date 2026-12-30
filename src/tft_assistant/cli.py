@@ -1,7 +1,11 @@
 from __future__ import annotations
 
 import argparse
+import json
+import os
 import re
+import subprocess
+import sys
 import tempfile
 import time
 from collections import Counter
@@ -14,7 +18,7 @@ from typing import TYPE_CHECKING, Any
 import httpx
 
 from tft_assistant.boards import boards
-from tft_assistant.build import build_site
+from tft_assistant.build import PAGES, build_site, web_stamp
 from tft_assistant.comp_ids import CompIds
 from tft_assistant.crawl import MIN_PLAYERS, crawl
 from tft_assistant import academy, explorer, portuguese
@@ -133,6 +137,62 @@ def comp_lines(report: CompReport, static: StaticData, top: int) -> list[str]:
     return lines
 
 
+_BUILD_STATE = ".build-state.json"
+_TEMPFAIL_EXIT = 75
+
+
+def _build_state(store: Store, set_number: int) -> dict[str, Any]:
+    return {"set": set_number, "store": store.fingerprint(), "web": web_stamp()}
+
+
+def _site_is_current(store: Store, set_number: int, out: Path) -> bool:
+    state_file = out / _BUILD_STATE
+    if not state_file.exists() or not all((out / page).exists() for page in PAGES.values()):
+        return False
+    try:
+        saved = json.loads(state_file.read_text())
+    except ValueError:
+        return False
+    return saved == _build_state(store, set_number)
+
+
+def _build_in_subprocess(set_number: int, out: Path) -> None:
+    """Run `tft build` in a short-lived child process so numpy/OpenBLAS never stay resident in `refresh`."""
+    cmd = [
+        sys.executable,
+        "-c",
+        (
+            "import sys, httpx; from tft_assistant.cli import main\n"
+            "try:\n"
+            "    main()\n"
+            "except httpx.HTTPError as err:\n"
+            "    print(err, file=sys.stderr, flush=True)\n"
+            f"    sys.exit({_TEMPFAIL_EXIT})\n"
+        ),
+        "build",
+        "--set",
+        str(set_number),
+        "--out",
+        str(out),
+    ]
+    kwargs: dict[str, Any] = {}
+    if os.name == "nt":
+        kwargs["creationflags"] = subprocess.CREATE_NO_WINDOW
+    try:
+        sys.stdout.fileno()
+        sys.stderr.fileno()
+    except (AttributeError, OSError, ValueError):
+        pass
+    else:
+        kwargs["stdout"] = sys.stdout
+        kwargs["stderr"] = sys.stderr
+    result = subprocess.run(cmd, **kwargs)
+    if result.returncode == _TEMPFAIL_EXIT:
+        raise httpx.HTTPError("static data download failed in build subprocess")
+    if result.returncode != 0:
+        raise RuntimeError(f"tft build exited with status {result.returncode}")
+
+
 def build_page(store: Store, set_number: int, out: Path) -> None:
     """Analyse each standing selection of a set that has enough boards, and write the page."""
     from tft_assistant.snapshot import build_snapshot  # here, so serve and crawl load no numpy
@@ -170,6 +230,7 @@ def build_page(store: Store, set_number: int, out: Path) -> None:
         snapshots[-1]["explorer"] = explorer.write(found, static, out)
         of_standing[standing] = snapshots[-1]
         print(f"built {label}: {len(found)} boards, {len(snapshots[-1]['comps'])} comps")
+        del found
     live, *earlier = reversed(game_set.patches)
     if (snapshot := of_standing.get(game_set.selection(patch=live.name))) is not None:
         previous = of_standing.get(game_set.selection(patch=earlier[0].name)) if earlier else None
@@ -184,6 +245,7 @@ def build_page(store: Store, set_number: int, out: Path) -> None:
         theirs = snapshots
     print(f"wrote {build_site(theirs, out, 'pt')}")
     print(f"wrote {build_site(snapshots, out)}")
+    (out / _BUILD_STATE).write_text(json.dumps(_build_state(store, set_number)))
 
 
 def crawl_platforms(
@@ -391,7 +453,13 @@ def main() -> None:
             gone = store.prune(datetime.now(UTC) - timedelta(days=keep_days))
             print(f"pruned {gone} matches that started more than {keep_days:g} days ago")
 
-        refresh(crawl_and_prune, lambda: build_page(store, args.set_number, args.out), cycle_seconds=args.minutes * 60)
+        refresh(
+            crawl_and_prune,
+            lambda: _build_in_subprocess(args.set_number, args.out),
+            cycle_seconds=args.minutes * 60,
+            should_build=lambda: not _site_is_current(store, args.set_number, args.out),
+            max_backoff_seconds=max(args.minutes * 60, 6 * 3600),
+        )
     elif args.command in ("comps", "item-groups"):
         from tft_assistant.comps import find_comps  # here, so serve and crawl load no numpy
         from tft_assistant.item_groups import find_item_groups

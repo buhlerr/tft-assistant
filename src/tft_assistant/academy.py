@@ -13,6 +13,7 @@ copy in use, and a build with no copy has no guides: the comps are built all the
 from __future__ import annotations
 
 import json
+import os
 import time
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
@@ -51,6 +52,17 @@ class Guide:
     """Its advice for each stage, as (stage, advice), in the guide's order."""
 
 
+def _unescaped_quote(text: str, pos: int) -> bool:
+    if text[pos] != '"':
+        return False
+    slashes = 0
+    cursor = pos - 1
+    while cursor >= 0 and text[cursor] == "\\":
+        slashes += 1
+        cursor -= 1
+    return slashes % 2 == 0
+
+
 def parse(html: str, set_number: int) -> tuple[Guide, ...]:
     """The published guides of one set that a tier list page carries, in the page's order.
 
@@ -61,10 +73,10 @@ def parse(html: str, set_number: int) -> tuple[Guide, ...]:
     if at < 0:
         return ()
     start = at
-    while start > 0 and not (html[start] == '"' and html[start - 1] != "\\"):
+    while start > 0 and not _unescaped_quote(html, start):
         start -= 1
     end = at
-    while end < len(html) and not (html[end] == '"' and (len(html[:end]) - len(html[:end].rstrip("\\"))) % 2 == 0):
+    while end < len(html) and not _unescaped_quote(html, end):
         end += 1
     try:
         records = json.loads(json.loads(html[start : end + 1]))["guides"]
@@ -93,18 +105,54 @@ def _get(url: str) -> str:
     return response.text
 
 
+def _get_conditional(url: str, meta_path: Path) -> str | None:
+    """Fetch `url`, sending ETag/Last-Modified when known. Returns None on 304 Not Modified."""
+    headers = {"User-Agent": "tft-assistant (a personal comp reference)"}
+    if meta_path.exists():
+        try:
+            meta = json.loads(meta_path.read_text())
+        except ValueError:
+            meta = {}
+        if meta.get("etag"):
+            headers["If-None-Match"] = meta["etag"]
+        if meta.get("last_modified"):
+            headers["If-Modified-Since"] = meta["last_modified"]
+    response = httpx.get(url, timeout=30.0, follow_redirects=True, headers=headers)
+    if response.status_code == 304:
+        return None
+    response.raise_for_status()
+    meta = {}
+    if etag := response.headers.get("etag"):
+        meta["etag"] = etag
+    if last_modified := response.headers.get("last-modified"):
+        meta["last_modified"] = last_modified
+    if meta:
+        meta_path.parent.mkdir(parents=True, exist_ok=True)
+        meta_path.write_text(json.dumps(meta))
+    return response.text
+
+
 def guides(set_number: int, *, cache: Path | None = None, fetch: Callable[[str], str] = _get) -> tuple[Guide, ...]:
     """The set's published guides, from a copy of the page no older than `_MAX_AGE_SECONDS` where one can be had."""
     kept = (cache or CACHE_DIR) / _CACHE_NAME
+    meta = kept.with_suffix(kept.suffix + ".meta.json")
     if not kept.exists() or time.time() - kept.stat().st_mtime > _MAX_AGE_SECONDS:
         try:
-            html = fetch(URL)
+            if fetch is _get and kept.exists():
+                html = _get_conditional(URL, meta)
+                if html is None:
+                    os.utime(kept, None)
+                    return parse(kept.read_text(), set_number)
+            else:
+                html = fetch(URL)
         except httpx.HTTPError:
             html = ""
         # A page with no guides is a changed page or a failed fetch, and does not replace a copy that has them.
-        if parse(html, set_number):
+        parsed = parse(html, set_number) if html else ()
+        if parsed:
             kept.parent.mkdir(parents=True, exist_ok=True)
             kept.write_text(html)
+            return parsed
     return parse(kept.read_text(), set_number) if kept.exists() else ()
 
 

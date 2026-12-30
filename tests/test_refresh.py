@@ -82,3 +82,75 @@ def test_state_lives_under_the_state_directory_when_one_is_named(monkeypatch, tm
 
     monkeypatch.setenv("TFT_STATE_DIR", str(tmp_path))
     assert state_path("matches.db", "~/.local/share/tft-assistant/matches.db") == tmp_path / "matches.db"
+
+
+def test_a_refresh_skips_builds_when_should_build_is_false():
+    done = []
+    changed = iter([False, False, True])
+
+    refresh(
+        lambda: done.append("crawl"),
+        lambda: done.append("build"),
+        cycle_seconds=3600,
+        cycles=2,
+        clock=lambda: 0,
+        sleep=lambda seconds: done.append(f"sleep {seconds:.0f}"),
+        should_build=lambda: next(changed),
+    )
+
+    assert done == ["crawl", "sleep 3600", "crawl", "build", "sleep 3600"]
+
+
+def test_a_refresh_backs_off_on_repeated_crawl_failures_and_resets_on_recovery():
+    done = []
+    outcomes = iter([RuntimeError("401"), RuntimeError("401"), RuntimeError("401"), RuntimeError("401"), None])
+
+    def crawl():
+        done.append("crawl")
+        outcome = next(outcomes)
+        if outcome:
+            raise outcome
+
+    refresh(
+        crawl,
+        lambda: done.append("build"),
+        cycle_seconds=3600,
+        cycles=5,
+        clock=lambda: 0,
+        sleep=lambda seconds: done.append(f"sleep {seconds:.0f}"),
+        should_build=lambda: False,
+        max_backoff_seconds=14400,
+    )
+
+    assert done == [
+        "crawl", "sleep 3600",
+        "crawl", "sleep 7200",
+        "crawl", "sleep 14400",
+        "crawl", "sleep 14400",
+        "crawl", "sleep 3600",
+    ]
+
+
+def test_site_is_current_tracks_store_changes(tmp_path):
+    import json
+    from tft_assistant.cli import _BUILD_STATE, _build_state, _site_is_current
+    from tft_assistant.store import Store
+
+    store = Store(tmp_path / "matches.db")
+    out = tmp_path / "site"
+    out.mkdir()
+    assert not _site_is_current(store, 19, out)
+
+    (out / "index.html").write_text("en")
+    (out / "pt.html").write_text("pt")
+    (out / _BUILD_STATE).write_text(json.dumps(_build_state(store, 19)))
+    assert _site_is_current(store, 19, out)
+
+    store.add_match(
+        "na1",
+        {
+            "metadata": {"match_id": "NA1_1"},
+            "info": {"tft_set_number": 19, "queue_id": 1100, "game_datetime": 1_700_000_000_000, "participants": []},
+        },
+    )
+    assert not _site_is_current(store, 19, out)
